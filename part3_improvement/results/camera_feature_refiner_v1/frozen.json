@@ -1,0 +1,14 @@
+{
+  "camera": {
+    "b": -0.05028094712188515,
+    "a": -0.18673583114825956,
+    "zmean": -0.03664250671863556,
+    "fit_sample_absrel": 0.09857204551315035
+  },
+  "kind": "nonlinear",
+  "alpha": 1.0,
+  "model_sha256": "0e57c746ad5d2a93cace8e99462289473b7496e66d327ec0b623b5a8a422bd76",
+  "protocol_sha256": "61f3c4916b0024adaafb3c346826cad3a8e54cf521d6a8e116c86e3b11bbdd17",
+  "fit_images": 795,
+  "test_evaluation": false
+}

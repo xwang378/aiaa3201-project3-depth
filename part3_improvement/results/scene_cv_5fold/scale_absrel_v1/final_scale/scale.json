@@ -1,0 +1,35 @@
+{
+  "scale": 0.9435679974243143,
+  "fit_images": 795,
+  "fit_absrel": 0.10408622175063077,
+  "at_search_boundary": false,
+  "status": "frozen before calibrated test evaluation",
+  "fit_split": "All 795 official trainNdxs images; no test GT used",
+  "protocol": {
+    "objective": "Equal-image AbsRel, ALL valid crop pixels, clip(scale * raw_prediction)",
+    "crop": "[45:471,41:601]",
+    "gt_range_m_exclusive": [
+      0.001,
+      10.0
+    ],
+    "prediction_clip_m": [
+      0.001,
+      10.0
+    ],
+    "scale_bounds": [
+      0.5,
+      2.0
+    ],
+    "search": "65-point geometric grid, three local 17-point refinements; include s=1",
+    "tie_break": "smaller abs(log(scale)), then smaller scale",
+    "aggregation": "Equal mean of per-image metrics; never equal mean of fold means",
+    "pixel_sampling": false
+  },
+  "inputs": {
+    "folds_sha256": "6af0a0e3db34193de7f7f3b48c17eb657cb2d8ca826c466396f58e6d16942db7",
+    "development_cache_sha256": "db0549a01c413fe0bb19f7f954b6363dfaf11e9b7c8ac2a88c44403dfed96a32"
+  },
+  "cv_summary_sha256": "2d753a17b6639fb540efc5cee2c698aec5dd63e1e2b350ee51c8fbf52c9c6d73",
+  "application": "Multiply RAW depth by scale, then clip only during evaluation",
+  "warning": "Full-development fit AbsRel is a fitting score, not held-out performance"
+}

@@ -1,0 +1,19 @@
+{
+  "epochs": 20,
+  "batch": 16,
+  "lr": 0.001,
+  "lr_min": 5e-05,
+  "weight_decay": 0.01,
+  "penalty": 0.15,
+  "alpha": [
+    0.5,
+    1.0
+  ],
+  "features": "256 decoder + 64 pooled last depth_mlp + logdepth + logconfidence",
+  "fit_pixels": 4096,
+  "head_pixels": 2048,
+  "folds": "reuse scene_cv_5fold/folds.json",
+  "selection": "AbsRel primary; require RMSE and delta1 improve vs scalar and AbsRel improve vs camera; ties <=1e-6 prefer fewer parameters then lower alpha",
+  "test_access": false,
+  "history": "Previous experiment test results and external handoff test scores already inspected; selection here uses development only."
+}

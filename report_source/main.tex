@@ -1,0 +1,245 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{array}
+\usepackage[breaklinks,colorlinks,allcolors=blue]{hyperref}
+\graphicspath{{figures/}}
+\title{Monocular Metric Depth and Video Consistency\\
+Camera and Feature Calibration of UniDepthV2}
+\author{\input{authors.tex}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study calibrated stereo on Middlebury, monocular metric depth on NYU Depth V2, and temporal consistency on a shared video clip. Our main improvement freezes UniDepthV2 ViT-S and reuses its predicted intrinsics and internal features in a single forward pass. A camera-dependent multiplier corrects image scale, and a 5,507-parameter head estimates spatial log-depth residuals. We select the head on scene-grouped development folds and freeze it before scoring the 654 official test images. AbsRel improves from 0.114549 to 0.086806, a 24.22\% reduction. The previous flip ensemble reaches 0.096224 and takes 64.95 ms per image in a matched timing run, versus 23.72 ms for the feature head. We also compare matched-coverage stereo, show the same 70 frames for image and video depth, and evaluate a depth-aware background blur.
+\par\smallskip\noindent Public code repository: \input{repository.tex}
+\end{abstract}
+
+\section{Introduction}
+Depth estimation is useful for both geometric measurement and visual effects, but these goals use different notions of correctness. Stereo can recover metric distance from a calibrated image pair, provided the disparity is reliable. A monocular estimator must infer absolute scale from image evidence and learned priors. In video, the perceived result also depends on whether boundaries and depth ordering remain stable between frames. A model can look temporally coherent while predicting inaccurate metric depths.
+
+We test each question with the data intended for it. Middlebury trainQ provides calibrated rectified pairs and left-view disparities. NYU Depth V2 provides dense indoor metric depth. The rollercoaster clip provides a qualitative study of relative depth under camera motion, without ground-truth depth. We keep these result scales separate. The single proposed Part 3 method is the NYU calibration head. The stereo and video variants document earlier diagnostics under their own protocols.
+
+The unchanged metric baseline is the official RGB inference path of UniDepthV2. The previous improvement applied a global multiplier and learned RGB--depth residuals with horizontal-flip fusion. Its extra forwards improve accuracy but make it comparatively expensive. The new design asks whether the representation produced inside one UniDepthV2 pass already supplies enough information to recognize common depth errors. Figure~\ref{fig:pipeline} summarizes how we test this idea.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{pipeline.png}
+\caption{Metric-depth workflow. One frozen UniDepthV2 pass provides the raw depth, predicted intrinsics, and features for calibration. Development supervision fits the two small corrections. A frozen model produces all test depths before the official ground truth is read for scoring.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Related Work}
+Hirschm\"uller's semi-global matching method aggregates local disparity costs across paths, giving much of the benefit of global optimization at substantially lower cost \citep{hirschmuller2008}. KITTI illustrates the importance of standardized geometry benchmarks in driving scenes \citep{geiger2012}. We use Middlebury Stereo v3 instead, whose rectified indoor pairs and calibration files support a direct disparity-to-depth conversion \citep{scharstein2014}.
+
+DPT adapts transformer representations to dense prediction \citep{ranftl2021}. Depth Anything broadens training with large-scale labeled and unlabeled imagery \citep{yang2024}, and Depth Anything V2 uses stronger supervision and synthetic data to improve relative structure \citep{yang2024v2}. We use its Small model as a frame-wise baseline. UniDepth predicts metric depth and camera information together \citep{piccinelli2024}. UniDepthV2 revises that approach and is the shared metric model in this work \citep{piccinelli2025}. Depth Pro is another metric estimator, emphasizing fine detail and focal-length estimation \citep{bochkovskii2025}. In contrast to training or replacing a metric backbone, we learn a small correction on the frozen UniDepthV2 representation.
+
+Video Depth Anything adds temporal modeling for sustained depth consistency \citep{chen2025}. Optical flow offers a separate way to compare predictions at corresponding points. We use Farneb\"ack flow for selected postprocessing and a fixed comparison mask, and include an earlier RAFT-Small diagnostic \citep{farneback2003,teed2020}. The RGB-D benchmark of Sturm et al. illustrates how a video with depth and pose ground truth can support other evaluations \citep{sturm2012}. Our clip has RGB only, so its analysis concerns visible and proxy consistency.
+
+\section{Method}
+\subsection{Stereo and relative video baselines}
+For a rectified left pixel, the calibrated conversion is $Z=fB/[1000(d+d_{\mathrm{offs}})]$, with focal length in pixels, baseline $B$ in millimeters, and disparity in pixels. We dequantize OpenCV output \citep{opencv} by division by 16, then reject nonfinite or nonpositive disparity and nonpositive denominators. We measure MAE on valid predictions with finite positive ground truth and coverage over that same ground-truth domain. Both are averaged equally across scenes. The optional HH4 comparison retains the baseline validity mask and uses the incumbent estimate where the additional matcher is invalid.
+
+The two depth models see identical video frames at the original frame rate. Depth Anything V2-Small processes frames independently. Video Depth Anything-Small runs offline. Visualizations use a common palette and a fixed range per method from the whole clip. Colors encode relative depth with larger model output nearer. The VDA refinement inherits VDA's original visualization range. This convention makes changes in frame-level scaling visible rather than erasing them.
+
+\subsection{Camera-dependent scale}
+Let $D$ be raw predicted depth in the original image grid and let $f_x,f_y$ be the model's predicted focal lengths in pixels for width $W$ and height $H$. We compute
+\begin{align}
+ z &= \tfrac12[\log(f_x/W)+\log(f_y/H)],\\
+ s(z) &= \exp\big[b+a(z-\bar z)\big], \qquad D_c=s(z)D.
+\end{align}
+The centering value $\bar z$ and the two fitted coefficients come from the fitting images of each fold. The full-development fit gives $a=-0.18674$, $b=-0.05028$, and $\bar z=-0.03664$. Predicted intrinsics are sufficient at inference. This relation models how the estimator's scale error varies with its own camera estimate. A separately fitted constant scale is used as a control.
+
+The scale loss is equal-image clipped AbsRel. We sample 4,096 valid pixels without replacement per image using the zero-based NYU index to seed sampling. Bounded L-BFGS-B uses start slopes $-1$, 0, and 1, with the intercept initialized near the global scale. The intercept is constrained to $[\log(0.5),\log(1.5)]$ and the slope to $[-2,2]$. The scoring procedure uses all valid pixels.
+
+\subsection{Spatial log-depth correction}
+The feature grid $T$ has $35\times46$ spatial positions. It concatenates 256 channels of decoder features, 64 pooled channels of the last depth MLP output, an averaged log-depth channel, and an averaged log-confidence channel. The latter is a feature from the pretrained model. It does not gate which pixels enter evaluation. All 322 channels come from the same forward pass as $D$. In the extraction smoke check, adding the feature hook changed the first development depth by 0 m.
+
+Let $p$ be the per-image mean of $T$ across its grid. The global branch maps the normalized vector $p$ to one residual $g$. The local branch maps each centered, normalized vector $T-p$ through a $322\to16\to1$ head with a SiLU nonlinearity. Normalization statistics come only from the fitting images, and standardized values are clipped to $[-6,6]$. A 645-parameter control replaces the local MLP by a linear map. Subtracting the mean local output before the nonlinear bound separates the two branches:
+\begin{align}
+ R &= 0.25\tanh\{[g+L-\operatorname{mean}(L)]/0.25\},\\
+ \widehat D &= D_c\exp(\alpha\,\operatorname{Upsample}(R)).
+\end{align}
+The residual grid is bilinearly upsampled with \texttt{align\_corners=False}. The output before scoring stays in meters. At $\alpha=1$, the spatial branch's multiplier relative to $D_c$ is bounded between $e^{-0.25}$ and $e^{0.25}$, approximately 0.779 to 1.284.
+
+The head is initialized to output zero residual. Each batch has up to 16 images, and fitting uses the first 2,048 sampled pixel coordinates in each image. The loss adds $0.15\operatorname{mean}(R_i^2)$ on sampled residuals to clipped AbsRel. We run 20 epochs of AdamW with weight decay 0.01 and a cosine learning-rate schedule from $10^{-3}$ to $5\times10^{-5}$. The feature cache is float16 and the head, statistics, and interpolation use float32. Clipping for evaluation happens after the full correction.
+
+\section{NYU experiments}
+\subsection{Data and protocol}
+We use the official NYU Depth V2 split \citep{silberman2012}: 795 development and 654 test images. The development images are grouped by the dataset's scene field into 249 groups. We sort scene names, permute with seed 42, stably sort by decreasing count, then assign entire scenes to the fold with the fewest images, fewer scenes, and lowest fold index in that order. Each fold has 636 fitting and 159 validation images. Per-image means ensure equally weighted images both within a fold and across the combined validation set.
+
+Metrics follow the course protocol. RGB and depth are aligned at $480\times640$. The crop is \texttt{[45:471, 41:601]}, with finite $0.001<d_{GT}<10$ m and predictions clipped to that interval. AbsRel averages $|d-d_{GT}|/d_{GT}$, RMSE takes the square root of the mean squared distance error, and $\delta_1$ measures the fraction of valid ratios strictly below 1.25 in both directions. We compute each metric per image and average across images. There is no test-time alignment. The prior ensemble uses archived predictions in official order; the raw, camera, and final rows use the same current base forward.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Development method & AbsRel & RMSE & $\delta_1$ (\%)\\
+\midrule
+Raw & .117943 & .430358 & 88.422\\
+Constant scale & .104132 & .417677 & 89.815\\
+Previous ensemble & .100443 & .403963 & 90.585\\
+Camera only & .098681 & .405796 & 91.930\\
+Constant + linear, $\alpha=1$ & .090753 & \textbf{.383240} & 92.881\\
+Camera + linear, $\alpha=.5$ & .091467 & .386792 & 92.845\\
+Camera + linear, $\alpha=1$ & .090624 & .384213 & 92.834\\
+Camera + MLP, $\alpha=.5$ & .091433 & .386939 & 92.861\\
+Camera + MLP, $\alpha=1$ & \textbf{.090326} & .384385 & \textbf{92.941}\\
+\bottomrule
+\end{tabular}
+\caption{All 795 out-of-fold development images, with RMSE in meters. Previous ensemble uses the earlier same-fold record. The added constant-plus-linear run is a diagnostic ablation.}
+\label{tab:cv}
+\end{table}
+
+\subsection{Development ablations}
+We compared linear and nonlinear heads at strengths 0.5 and 1.0. Eligibility required improvements in all three metrics over constant scale and a lower AbsRel than the camera-only prediction. Among eligible candidates, minimum AbsRel determined selection. The constant-plus-linear run was added as a diagnostic to identify how much of the gain needed camera conditioning. We then evaluated the selected head against the incumbent's accuracy and runtime on development data.
+
+The largest gain comes from internal features: adding a linear head to constant scale reduces AbsRel from 0.104132 to 0.090753. The camera-only baseline improves over constant scale in all five folds. Once features are present, the camera-conditioned linear head reduces AbsRel by just 0.000129 relative to the constant-plus-linear head, with slightly worse RMSE and $\delta_1$. Nonlinearity improves AbsRel from 0.090624 to 0.090326 in the camera-conditioned pair and improves $\delta_1$ by 0.107 percentage points; linear has a slightly lower RMSE. The chosen head improves over the camera-only correction in all five folds. The difference between the chosen head and the constant-plus-linear ablation improves in three of five folds, and the scene-resampled descriptive interval for that difference spans zero. These are model-development comparisons.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Official test method & AbsRel & RMSE & $\delta_1$ (\%)\\
+\midrule
+Raw UniDepthV2 & .114549 & .398856 & 89.225\\
+Constant scale & .101464 & .393835 & 89.760\\
+Previous flip ensemble & .096224 & .373654 & 91.311\\
+Camera only & .094356 & .371190 & 92.487\\
+\textbf{Camera + features} & \textbf{.086806} & \textbf{.349182} & \textbf{93.575}\\
+\bottomrule
+\end{tabular}
+\caption{NYU Depth V2, 654 official test images. All rows use the same crop, validity mask, and scoring function. RMSE is in meters.}
+\label{tab:nyu}
+\end{table}
+
+\subsection{Official evaluation}
+We refit the camera parameters, feature statistics, and selected head on all 795 development images. The trained weights and strength were fixed before this run. The pipeline wrote and hashed all 654 test predictions before reading test depth ground truth. Earlier baseline and handoff test results were already known. The scene folds and fold-specific parameters, rather than these prior test scores, determined the new configuration.
+
+Table~\ref{tab:nyu} shows the improvement relative to both baselines. Against raw inference, the new head lowers AbsRel by 24.22\%. Against the previous fusion ensemble, AbsRel decreases by 9.79\%, RMSE by 6.55\%, and $\delta_1$ increases by 2.264 percentage points. AbsRel decreases on 358 images and increases on 296 relative to the ensemble. This distribution matters when interpreting the mean: a substantial aggregate gain coexists with cases where a local or image-level correction is inappropriate.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Pipeline & Median ms & P95 ms & Peak MiB\\
+\midrule
+Raw & 23.42 & 23.81 & 485.84\\
+Camera only & 23.37 & 40.67 & 485.84\\
+Camera + linear & 23.58 & 23.94 & 498.42\\
+Camera + MLP & 23.72 & 23.98 & 498.44\\
+Previous ensemble & 64.95 & 65.86 & 787.06\\
+\bottomrule
+\end{tabular}
+\caption{Complete synchronized model compute in one timing run (RTX A6000, batch size 1, 12 development images, two repetitions, three warmups per method). Peak is allocated GPU memory.}
+\label{tab:timing}
+\end{table}
+
+\subsection{Compute and deployment}
+The primary head adds about 0.30 ms to raw median latency in the matched run and saves 63.49\% against the old ensemble. Table~\ref{tab:timing} includes official preprocessing and postprocessing and all model operations, including the optional features and interpolation. It excludes model loading, disk I/O, transfers, and scoring. The RGB input is $480\times640$, with the official UniDepthV2 encoder input $490\times644$ under the default resolution setting. The backbone uses FP16 autocast, the head FP32. The old ensemble times include the batched inputs for both orientations, the two residual members and their fusion. These are measurements on the same server and sample, so earlier archived measurements from different runs must be interpreted with their own timing scopes.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.86\textwidth]{failure_cases.jpg}
+\caption{Three largest AbsRel regressions relative to the previous ensemble. All depth maps use 0--10 m. Viewpoint and image content vary, and the gain in the full-set average does not remove these errors.}
+\label{fig:failure}
+\end{figure*}
+
+\subsection{Qualitative and failure analysis}
+In Figure~\ref{fig:failure}, NYU 1094 illustrates how the correction can make a large part of the background too distant, while producing some improvement near the bright opening. The coarse residual can shift a region without independently resolving a nearby depth discontinuity. The bookstore aisle in NYU 85 shows a different failure. The deepest central region is already near or beyond the displayed range and the correction spreads overestimation onto the nearby shelves and floor. AbsRel rises from 0.0808 to 0.2674. In the office scene NYU 1193, AbsRel rises from 0.0235 to 0.1086. The desk edges improve locally, but large sections of the wall and foreground floor become less accurate. These changes illustrate two risks of a coarse learned residual: an already useful estimate can be shifted across a large region, and the correction may cross distinct surfaces. Figure~\ref{fig:gain} shows a representative improvement. The release keeps per-image scores and additional examples, including the largest improvements and regressions. Examples illustrate errors after scoring; they did not determine the head structure or strength.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{gain.jpg}
+\caption{NYU 1150, a strong improvement from the old ensemble. Top row: RGB and ground truth. Bottom row: old and new predictions, with matched 0--10 m depth colors.}
+\label{fig:gain}
+\end{figure}
+
+\section{Middlebury stereo}
+The baseline and selected HH4 comparison are evaluated on all 15 quarter-resolution trainQ pairs. Alternate exposures stay in the same scene group, with ten pairs for calibration and five for evaluation. On all 15 the fixed-mask variant reduces MAE from 1.9862 to 1.9199 px (3.33\% relative) at 75.285\% coverage. The evaluated five pairs show 2.2959 to 2.2534 px at 73.435\% coverage. The 15-pair total contains the calibration examples, and earlier candidate outcomes informed the revision of the protocol.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Pairs & Variant & MAE & Valid (\%) & s/pair\\
+\midrule
+15 & SGBM baseline & 1.9862 & 75.285 & .0403\\
+15 & Fixed mask & 1.9531 & 75.285 & .0927\\
+15 & HH4 fixed mask & 1.9199 & 75.285 & .2531\\
+5 & SGBM baseline & 2.2959 & 73.435 & .0325\\
+5 & HH4 fixed mask & 2.2534 & 73.435 & .1770\\
+\bottomrule
+\end{tabular}
+\caption{Stereo results and cost. Timing uses the median of three runs per pair and four CPU threads. The selected pipeline can run three matchers, including fallback.}
+\label{tab:stereo}
+\end{table}
+
+The baseline handles well-textured surfaces with visible left-right correspondence. Occlusions, low texture, specular regions, and thin structures cause mismatches or invalid pixels. Figure~\ref{fig:stereo} uses the same support in the baseline and the quality variant. A supplemental WLS run increased coverage to 84.22\%, but conditional MAE increased to 2.8544 px, illustrating why MAE and coverage must be reported together. Small disparity errors also have a larger metric effect at greater depth, as follows from the inverse conversion.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.80\textwidth]{stereo.png}
+\caption{PianoL stereo comparison with common validity support. Disparity is evaluated in pixels at quarter resolution, and the depth conversion uses the scene's own calibration.}
+\label{fig:stereo}
+\end{figure*}
+
+\section{Video and temporal consistency}
+The supplied clip has 70 distinct frames at 24 fps. Under the instructor's rule we use all available frames when the clip contains fewer than 100. The two Small checkpoints use FP16 inference at input size 518 and maximum resolution 640, producing $360\times640$ relative-depth maps. The clip is short and contains strong camera motion. Independent frame estimates can shift at railings and thin structures, while the video network generally stabilizes larger regions; boundaries around occlusion and fast motion remain harder. The four-column demo shows RGB, frame-wise DA V2, VDA, and VDA with half-resolution flow refinement under those fixed visualization ranges.
+
+The previous optical-flow variant warps both temporal neighbors, rejects matches with inconsistent forward/backward flow or large photometric difference, and attenuates fusion near edges and large depth disagreements. Flow is computed at half resolution and rescaled to the original depth grid. We evaluated both full and half-resolution methods on the same fixed, full-resolution RGB/flow mask. Half-resolution fusion kept most of the proxy benefit while reducing CPU work. The VDA flow statistic is 0.006886 before and 0.006421 after the half-resolution refinement (6.76\% lower); the frame-wise statistic is 0.008499 to 0.007159 (15.76\% lower). Both use each base prediction's unchanged clip range. These are temporal consistency proxies on 92.61\% of the possible pixels, not estimates of absolute metric depth.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.94\textwidth]{video.jpg}
+\caption{Identical video frame across RGB and the three relative-depth presentations. Normalization is fixed over the clip. The two VDA columns share VDA's original range.}
+\label{fig:video}
+\end{figure*}
+
+The archived A6000 model timings were 276.77 ms/frame and 388.83 MiB for frame-wise DA V2 and 181.91 ms/frame and 8,015.98 MiB for offline VDA. The separate half-resolution CPU refinement took 89.42 and 99.38 ms/frame on the two prediction caches. The base runs and the CPU experiments were recorded separately. The report therefore shows the measured costs for each stage and avoids adding them into a claimed end-to-end latency.
+
+We also tested whether the frozen NYU camera multiplier fluctuates over this clip, using frame-wise UniDepthV2 in both arms. Median adjacent multiplicative change was 0.42\%, with a 1.81\% 95th percentile. The equal-pair mean absolute log-depth warp error fell from 0.056686 to 0.054462. This check applies to the scalar camera branch on one clip. The video demo uses the VDA pipeline in Figure~\ref{fig:video}.
+
+\section{Depth-aware background blur}
+The application keeps the focus threshold at 2 m, ramps background opacity over the next meter, and uses Gaussian $\sigma=12$ px. Let $A=\operatorname{clip}[(D-2)/1,0,1]$. Normalized convolution forms a background estimate $G_\sigma(AI)/\max(G_\sigma(A),\epsilon)$, and compositing mixes it into the original RGB using $A$. Foreground-colored pixels with low $A$ contribute less to the background blur. The archive includes the earlier full-image-blur comparison and the fixed renderer's new depth comparison.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Depth & Alpha & RGB & 959 alpha\\
+\midrule
+Raw & .085406 & .005906 & .035080\\
+Constant scale & .079623 & .005532 & .055571\\
+Old ensemble & .075346 & .005246 & .047916\\
+Camera only & .073606 & .005117 & .063536\\
+Camera + features & \textbf{.067928} & \textbf{.004764} & .052574\\
+\bottomrule
+\end{tabular}
+\caption{Identical rendering parameters on all 654 NYU images. Alpha and RGB MAE use the corresponding ground-truth-depth render as a reference. The final column reports alpha MAE for the same fixed NYU 959 image across variants.}
+\label{tab:app}
+\end{table}
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{application.jpg}
+\caption{NYU 959, fixed application case. Top row: RGB and ground-truth-depth rendering. Bottom row: the previous ensemble and the new head using the same renderer.}
+\label{fig:app}
+\end{figure}
+
+Alpha and RGB MAE each improve on average (Table~\ref{tab:app}), but the same fixed image, NYU 959, shows a local error: the new head worsens alpha MAE versus the previous ensemble. Regions near the focal transition are especially sensitive to small shifts, so the image depth leaderboard and the application-specific ordering can differ. Figure~\ref{fig:app} holds the renderer and focus constant to isolate this effect. The RGB metric compares against a synthetic render under the same effect rather than a perceptual judgment.
+
+\section{Conclusion}
+A camera-conditioned, feature-based head reduces NYU metric-depth error while bringing compute near a single backbone forward. Scene-grouped controls indicate that reusing internal features accounts for most of the benefit. The small linear alternative is competitive, and the current selection optimizes AbsRel. The method remains tied to the ViT-S decoder representation and indoor development distribution. Its weakest scenes motivate calibration that is more conservative near edges or under a distribution shift. The stereo and video studies illustrate different trade-offs: additional matching can reduce disparity error at a CPU cost, and optical flow can reduce a temporal proxy while leaving occlusions unresolved. The application shows why per-image failures and domain-specific criteria remain useful even after the average depth error improves.
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{hirschmuller2008} H. Hirschm\"uller. Stereo processing by semiglobal matching and mutual information. \textit{IEEE TPAMI}, 30(2):328--341, 2008.
+\bibitem{geiger2012} A. Geiger, P. Lenz, and R. Urtasun. Are we ready for autonomous driving? The KITTI vision benchmark suite. \textit{CVPR}, 2012.
+\bibitem{scharstein2014} D. Scharstein et al. High-resolution stereo datasets with subpixel-accurate ground truth. \textit{GCPR}, 2014.
+\bibitem{ranftl2021} R. Ranftl, A. Bochkovskiy, and V. Koltun. Vision transformers for dense prediction. \textit{ICCV}, 2021.
+\bibitem{yang2024} L. Yang et al. Depth Anything: Unleashing the power of large-scale unlabeled data. \textit{CVPR}, 2024.
+\bibitem{yang2024v2} L. Yang et al. Depth Anything V2. \textit{NeurIPS}, 2024.
+\bibitem{piccinelli2024} L. Piccinelli et al. UniDepth: Universal monocular metric depth estimation. \textit{CVPR}, 2024.
+\bibitem{piccinelli2025} L. Piccinelli et al. UniDepthV2: Universal monocular metric depth estimation made simpler. \textit{arXiv:2502.20110}, 2025.
+\bibitem{bochkovskii2025} A. Bochkovskii et al. Depth Pro: Sharp monocular metric depth in less than a second. \textit{ICLR}, 2025.
+\bibitem{chen2025} S. Chen et al. Video Depth Anything: Consistent depth estimation for super-long videos. \textit{CVPR}, 2025.
+\bibitem{farneback2003} G. Farneb\"ack. Two-frame motion estimation based on polynomial expansion. \textit{SCIA}, 2003.
+\bibitem{teed2020} Z. Teed and J. Deng. RAFT: Recurrent all-pairs field transforms for optical flow. \textit{ECCV}, 2020.
+\bibitem{sturm2012} J. Sturm et al. A benchmark for the evaluation of RGB-D SLAM systems. \textit{IROS}, 2012.
+\bibitem{silberman2012} N. Silberman, D. Hoiem, P. Kohli, and R. Fergus. Indoor segmentation and support inference from RGBD images. \textit{ECCV}, 2012.
+\bibitem{opencv} OpenCV. StereoSGBM and optical flow API documentation, version 4.10. \url{https://docs.opencv.org/4.10.0/}.
+\end{thebibliography}
+\end{document}

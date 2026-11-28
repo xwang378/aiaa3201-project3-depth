@@ -1,0 +1,32 @@
+{
+  "status": "Selected full-development fused-depth members and inference settings frozen before this version's test",
+  "fit_images": 795,
+  "selected_candidate": "ensemble12_24",
+  "selected_members": [
+    12,
+    24
+  ],
+  "initial_scalar": 0.9435679974243143,
+  "inference": {
+    "base_fusion": "geometric mean of original and aligned flipped UniDepthV2 depth",
+    "refiner_horizontal_flip_fusion": true,
+    "residual_strength": 1.0,
+    "member_fusion": "geometric mean of member refined depths"
+  },
+  "models": [
+    {
+      "total_epochs": 12,
+      "file": "model_epoch12.pt",
+      "sha256": "524862faad3c823ec1ba7ff7ea9b9d7ed9136eade17234fafafa0b07feb2fef7"
+    },
+    {
+      "total_epochs": 24,
+      "file": "model_epoch24.pt",
+      "sha256": "bf87ef04bd7409155ed17a99c97c3d4fa57239c0cca87d5d82fecb9727f3e247"
+    }
+  ],
+  "protocol_sha256": "f1afe601246525b91a26fceb68e887d7e1cfbc6e2728f717230baf55b03bd69a",
+  "training_peak_gpu_allocated_mib": 2707.7265625,
+  "training_memory_scope": "Additional refiner continuation only; no UniDepthV2 model loaded",
+  "test_evaluation": false
+}

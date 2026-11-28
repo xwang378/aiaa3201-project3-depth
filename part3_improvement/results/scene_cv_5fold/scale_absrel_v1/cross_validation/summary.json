@@ -1,0 +1,154 @@
+{
+  "protocol": {
+    "objective": "Equal-image AbsRel, ALL valid crop pixels, clip(scale * raw_prediction)",
+    "crop": "[45:471,41:601]",
+    "gt_range_m_exclusive": [
+      0.001,
+      10.0
+    ],
+    "prediction_clip_m": [
+      0.001,
+      10.0
+    ],
+    "scale_bounds": [
+      0.5,
+      2.0
+    ],
+    "search": "65-point geometric grid, three local 17-point refinements; include s=1",
+    "tie_break": "smaller abs(log(scale)), then smaller scale",
+    "aggregation": "Equal mean of per-image metrics; never equal mean of fold means",
+    "pixel_sampling": false
+  },
+  "inputs": {
+    "folds_sha256": "6af0a0e3db34193de7f7f3b48c17eb657cb2d8ca826c466396f58e6d16942db7",
+    "development_cache_sha256": "db0549a01c413fe0bb19f7f954b6363dfaf11e9b7c8ac2a88c44403dfed96a32"
+  },
+  "folds": [
+    {
+      "fold_id": 0,
+      "scale": 0.9430922251099327,
+      "fit_images": 636,
+      "fit_absrel": 0.10339229799769513,
+      "at_search_boundary": false,
+      "held_out": {
+        "images": 159,
+        "baseline": {
+          "absrel": 0.12244227171315539,
+          "rmse_m": 0.4479369203364346,
+          "delta1": 0.8778209614078603
+        },
+        "calibrated": {
+          "absrel": 0.10686670790560669,
+          "rmse_m": 0.4300393761222025,
+          "delta1": 0.8882965771568615
+        },
+        "absrel_change_percent": -12.72074063117471
+      }
+    },
+    {
+      "fold_id": 1,
+      "scale": 0.9424182143312253,
+      "fit_images": 636,
+      "fit_absrel": 0.10429063964940322,
+      "at_search_boundary": false,
+      "held_out": {
+        "images": 159,
+        "baseline": {
+          "absrel": 0.11408882726022576,
+          "rmse_m": 0.4168959796290019,
+          "delta1": 0.904080853042785
+        },
+        "calibrated": {
+          "absrel": 0.10329751704853171,
+          "rmse_m": 0.4100765259606211,
+          "delta1": 0.9099046058320573
+        },
+        "absrel_change_percent": -9.45869150454154
+      }
+    },
+    {
+      "fold_id": 2,
+      "scale": 0.9433697589599886,
+      "fit_images": 636,
+      "fit_absrel": 0.10441462642957831,
+      "at_search_boundary": false,
+      "held_out": {
+        "images": 159,
+        "baseline": {
+          "absrel": 0.11570261491072541,
+          "rmse_m": 0.40663545291019376,
+          "delta1": 0.879105371221037
+        },
+        "calibrated": {
+          "absrel": 0.1027733642837203,
+          "rmse_m": 0.4023568584921135,
+          "delta1": 0.8964173932483792
+        },
+        "absrel_change_percent": -11.17455351979827
+      }
+    },
+    {
+      "fold_id": 3,
+      "scale": 0.9455900297604365,
+      "fit_images": 636,
+      "fit_absrel": 0.10463211049135887,
+      "at_search_boundary": false,
+      "held_out": {
+        "images": 159,
+        "baseline": {
+          "absrel": 0.11956131658716196,
+          "rmse_m": 0.4460010091728358,
+          "delta1": 0.8794738293492613
+        },
+        "calibrated": {
+          "absrel": 0.10199598724525383,
+          "rmse_m": 0.4193141112943111,
+          "delta1": 0.9047847620313073
+        },
+        "absrel_change_percent": -14.691482030563574
+      }
+    },
+    {
+      "fold_id": 4,
+      "scale": 0.9434094066528538,
+      "fit_images": 636,
+      "fit_absrel": 0.10367624188509712,
+      "at_search_boundary": false,
+      "held_out": {
+        "images": 159,
+        "baseline": {
+          "absrel": 0.11791965503047871,
+          "rmse_m": 0.43431817495970204,
+          "delta1": 0.8806362546347265
+        },
+        "calibrated": {
+          "absrel": 0.10572660900470568,
+          "rmse_m": 0.42659957343775073,
+          "delta1": 0.8913570785298794
+        },
+        "absrel_change_percent": -10.34013033927338
+      }
+    }
+  ],
+  "out_of_fold": {
+    "images": 795,
+    "baseline": {
+      "absrel": 0.11794293710034945,
+      "rmse_m": 0.4303575074016336,
+      "delta1": 0.884223453931134
+    },
+    "calibrated": {
+      "absrel": 0.10413203709756363,
+      "rmse_m": 0.41767728906139984,
+      "delta1": 0.898152083359697
+    },
+    "absrel_change_percent": -11.70981522279293
+  },
+  "test_evaluation": false,
+  "scale_stability": {
+    "minimum": 0.9424182143312253,
+    "maximum": 0.9455900297604365,
+    "mean_for_description_only": 0.9435759269628875
+  },
+  "final_scale": "Not fitted in cv mode. Use freeze mode after reviewing CV."
+}
