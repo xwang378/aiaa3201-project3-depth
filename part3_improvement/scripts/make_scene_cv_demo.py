@@ -377,92 +377,92 @@ def main():
     case_table = "\n".join(f"| {', '.join(c['tags'])} | {c['nyu_index_0based']} | "
                            f"{float(c['baseline_absrel']):.4f} | {float(c['calibrated_absrel']):.4f} |"
                            for c in manifest)
-    note = f"""# 5.3 场景分组五折验证与全局尺度校准
+    note = f"""# Scene-grouped five-fold validation of global scale calibration
 
-## 方法与协议
+## Method and evaluation protocol
 
-保持 UniDepthV2 ViT-S 的权重与预处理不变，只将原始米制深度乘以一个统一尺度。
-795 张开发图按 scenes 字段归属于 249 个场景，其中 229 个场景包含多张开发图片。
-场景名称先按字典序排序，再以 PCG64(42) 打乱；按图片数稳定降序排序。
-依次将整个场景分配给当前 (图片数, 场景数, 组编号) 最小的组，编号 0–4；同场景不跨组。
-官方训练与测试划分的共享场景数记录为 {plan.get('official_train_test_shared_scene_count', '未记录')}。
+We freeze UniDepthV2 ViT-S weights and preprocessing and multiply its raw metric depth by a single scale.
+The scenes field assigns 795 development images to 249 scenes. Of these, 229 contain several images.
+Sort scene names lexicographically, shuffle with PCG64(42) and stably sort by decreasing image count.
+Assign each whole scene to the fold with the fewest images, breaking ties by scene count and then fold index (0–4).
+The recorded number of scenes shared by the official training and test partitions is {plan.get('official_train_test_shared_scene_count', 'unrecorded')}.
 
-每折只用其余四折的全部有效像素拟合一个尺度，在留出场景上评测。
-目标为逐图等权的裁剪后 AbsRel，无像素抽样；固定范围 [0.5,2]，65 点几何网格及三轮局部 17 点细化，包含 s=1。
-搜索为有限网格数值搜索，不声称解析全局最优。所有 795 张留出图片合并后逐图等权平均，不简单平均五折均值。
-固定规则后，用全部 795 张开发图重新拟合唯一最终尺度 s={scale:.12f}，并在测试前冻结该参数。
-最终尺度由全开发集重新拟合，不取五折尺度的平均。全开发集 fit AbsRel={parameters['fit_absrel']:.6f} 是拟合分数。
-本方法使用开发图真值进行监督校准，应描述为“预训练模型加开发集尺度校准”，不能将校准后方法称为完全未适配的 zero-shot。
+Fit a scale on all valid pixels in the other four folds and score it on the held-out scenes.
+Minimize equal-image clipped AbsRel on all valid pixels. Search [0.5,2] with 65 geometric grid points and three local 17-point refinements, including s=1.
+The finite grid yields a numerical estimate. Aggregate the 795 out-of-fold scores with equal image weights.
+Refit on all 795 development images and freeze s={scale:.12f} before scoring this version on test.
+The final scale uses a full-development refit. Its fitting AbsRel is {parameters['fit_absrel']:.6f}.
+This is supervised development-set calibration of a pretrained model.
 
-## 五折留出结果
+## Held-out fold results
 
-| 留出折 | 拟合图片 | 留出图片 | 该折尺度 | 原始 AbsRel | 校准 AbsRel |
+| Fold | Fit images | Held-out images | Scale | Raw AbsRel | Calibrated AbsRel |
 |---|---:|---:|---:|---:|---:|
 {fold_table}
 
-## 汇总与单组件消融
+## Aggregate results and component ablation
 
-预测尺寸 480×640；裁剪 [45:471,41:601]；真值有效范围 0.001<gt<10 米。
-先乘尺度，再将预测裁剪至 [0.001,10] 米；所有指标均使用完整有效像素，按图片等权汇总。
-δ1 条件为 max(pred/gt,gt/pred)<1.25。s=1 与开启尺度校准构成单组件消融。
-OOF 校准行使用对应折尺度；测试行使用全开发集重新拟合的固定尺度。
+Outputs are 480×640. The evaluation crop is [45:471,41:601], with valid ground truth strictly between 0.001 and 10 m.
+Multiply by the scale, then clip predictions to [0.001,10] m. Score all valid pixels and weight images equally.
+δ1 counts ratios max(pred/gt,gt/pred) below 1.25. The component ablation compares s=1 with learned scale.
+Out-of-fold scores use each fold-specific scale. Test scores use the frozen full-development refit.
 
-| 划分 | 方法 | 尺度 | AbsRel ↓ | RMSE（米）↓ | δ1 ↑ |
+| Split | Method | Scale | AbsRel ↓ | RMSE (m) ↓ | δ1 ↑ |
 |---|---|---|---:|---:|---:|
 {table}
 
-场景留出 OOF AbsRel 相对降低 {-oof['absrel_change_percent']:.2f}%。
-测试集 AbsRel 降低 {test['absrel_reduction_percent']:.2f}%，RMSE 降低 {test['rmse_reduction_percent']:.2f}%，
-δ1 提高 {test['delta1_gain_percentage_points']:.3f} 个百分点。
-逐图 AbsRel：{test['per_image_absrel']['improved']} 张改善、{test['per_image_absrel']['worsened']} 张变差、
-{test['per_image_absrel']['unchanged']} 张不变；整体收益不代表每幅图都受益。
-统一正尺度保持深度排序和空间边界位置，不能恢复缺失结构、修复边缘形状或证明视频更稳定。
+Scene-held-out AbsRel fell by {-oof['absrel_change_percent']:.2f}%.
+Test AbsRel fell by {test['absrel_reduction_percent']:.2f}% and RMSE by {test['rmse_reduction_percent']:.2f}%.
+δ1 increased by {test['delta1_gain_percentage_points']:.3f} percentage points.
+Per-image AbsRel improved on {test['per_image_absrel']['improved']} images and worsened on {test['per_image_absrel']['worsened']}.
+The remaining {test['per_image_absrel']['unchanged']} images had equal scores.
+A positive scalar preserves depth ordering and boundary locations. It cannot restore missing structures or provide evidence of temporal stability.
 
-## 困难与退化案例
+## Difficult cases and regressions
 
-按测试集指标固定排序，选取中位样本、最大改善、校准后最困难三张及最大退化三张，并合并重复图片。
-这些是事后分析样本，不参与尺度拟合，也不代表各类错误的发生率。
-图展示整图，指标来自课程裁剪；深度共享 0–10 米色条，误差共享 0–2 米色条。
-以下只记录数值，视觉错误类别仍需逐图检查后撰写。
+Select the median, largest improvement, three highest calibrated errors and three largest regressions. Combine duplicate selections.
+These post-evaluation examples illustrate errors. They do not measure error-category prevalence.
+Figures show full frames. Metrics use the course crop. Depth shares a 0–10 m scale and absolute error a 0–2 m scale.
+The table identifies cases for visual inspection.
 
-| 选择理由 | NYU 零基索引 | 原始 AbsRel | 校准 AbsRel |
+| Selection rule | Zero-based NYU index | Raw AbsRel | Calibrated AbsRel |
 |---|---:|---:|---:|
 {case_table}
 
-## 应用：深度感知背景虚化
+## Depth-aware background blur
 
-使用测试图 NYU 零基索引 {index}，按固定深度覆盖与中位误差规则选择，见 application/metadata.json。
-选择发生在固定尺度评测之后，仅用于定性演示，不用于调整参数。
-原始与校准方法共用焦平面 2 米、过渡带 1 米、Gaussian sigma 12 像素。
-alpha=clip((depth-focus)/transition,0,1)，将原图与高斯模糊图按 alpha 混合；应用使用未做评测裁剪的米制深度。
-视频中两种方法共用 1→4→1 米焦平面轨迹，{frames} 帧、{fps} fps，已逐帧解码核验。
-GT 深度虚化只是合成参考，不是真实拍摄的目标效果。该图的 alpha MAE：
-原始 {app_metrics['alpha_mae_original']:.6f}，校准 {app_metrics['alpha_mae_calibrated']:.6f}。
-该代理指标只度量选定图像有效区域的混合权重差异，不代表一般感知质量。简单高斯混合没有遮挡处理，轮廓处可能出现晕染。
+NYU test image {index} was selected using fixed depth-coverage and median-error criteria in application/metadata.json.
+Selection took place after evaluation for illustration only.
+Both variants use a 2 m focus plane, 1 m transition and Gaussian sigma of 12 px.
+Blend the original and Gaussian-blurred RGB using alpha=clip((depth-focus)/transition,0,1) and unclipped metric depth.
+Both methods use a 1→4→1 m focus trajectory over {frames} frames at {fps} fps, verified by frame decoding.
+Ground-truth depth supplies the synthetic blur reference. Alpha MAE on this image was
+{app_metrics['alpha_mae_original']:.6f} for raw depth and {app_metrics['alpha_mae_calibrated']:.6f} for calibrated depth.
+This proxy measures blend-weight error over valid pixels of the selected image. Simple Gaussian blending may introduce halos at occlusion boundaries.
 
-## 效率与可复现性
+## Efficiency and reproducibility
 
-CPU float32 全帧尺度乘法预热 20 次、测量 200 次，预分配输出；中位耗时 {efficiency['median_ms']:.6f} 毫秒，
-P95 {efficiency['p95_ms']:.6f} 毫秒，额外输出缓冲 {efficiency['extra_depth_buffer_bytes']} 字节。
-CPU：{efficiency['cpu']}。不含内存分配、模型推理、GPU 传输、I/O、虚化或视频编码。
-原始模型 GPU 时间和峰值显存来自队友运行，另存 application/efficiency.json；二者不能直接相加并声称实测端到端性能。
-开发预测使用当前环境，测试使用队友缓存；四图跨环境抽查接近，但没有证明全部预测跨环境逐值一致。
-原始测试指标已与队友 CSV 和汇总逐图核对一致。参数、折划分和缓存文件由测试输出中的哈希关联。
+We timed full-frame CPU float32 multiplication with preallocated output, 20 warmups and 200 trials. Median time was {efficiency['median_ms']:.6f} ms.
+P95 was {efficiency['p95_ms']:.6f} ms and the extra output buffer occupied {efficiency['extra_depth_buffer_bytes']} bytes.
+CPU model: {efficiency['cpu']}. Timing excludes allocation, inference, transfers, I/O, blur and video encoding.
+The separate GPU run is recorded in application/efficiency.json. The two records cover different stages.
+Development predictions use the current environment and test predictions use the teammate cache. Four cross-environment comparisons agreed closely. Full numerical identity was not established.
+Raw per-image test metrics match the teammate CSV and summary. Output hashes identify the parameters, folds and caches.
 
-## 协议修订记录与后续工作
+## Protocol history
 
-此前 600/195 随机图片划分仅作探索性实验，且已经查看过其测试成绩；随后因同场景重叠问题改为场景分组验证。
-应如实记录这一修订顺序，不能追溯宣称场景方案在首次查看测试集前已经固定。
-本次方案没有利用测试真值拟合尺度；也未核实预训练数据与 NYU 无重叠。
-尚需人工检查图片、撰写分类失败分析、完善引用与最终课程报告、仓库 README 和 depth_results.zip。
-原示例视频 70 帧与作业要求 100 帧的差异仍需教师确认；本应用演示不替代指定视频的对比。
+A 600/195 random-image pilot preceded the grouped split. Its test results had already been inspected when scene overlap prompted the revision.
+The grouped protocol was established after that initial benchmark exposure.
+Test ground truth played no role in scale fitting. Overlap between pretraining data and NYU was not verified.
+This intermediate experiment supplied the cases, metrics and notes for the final analysis and repository.
+The instructor confirmed that all 70 source frames count for the requested video. The single-image focus sweep is a separate application demonstration.
 
-本实验输出根目录：results/scene_cv_5fold/scale_absrel_v1/。
-其中 cross_validation/ 为场景留出结果，final_scale/ 为冻结参数，test/ 为测试指标，visuals/ 为图表，application/ 为应用。
-复现脚本：prepare_nyu_development.py → build_scene_folds.py → scene_cv_absrel_scale.py cv →
-scene_cv_absrel_scale.py freeze → evaluate_scene_cv_scale.py → make_scene_cv_demo.py。
+Outputs are under results/scene_cv_5fold/scale_absrel_v1/.
+See cross_validation/ for held-out scores, final_scale/ for frozen parameters, test/ for metrics, visuals/ for figures and application/ for the application.
+Reproduction order: prepare_nyu_development.py → build_scene_folds.py → scene_cv_absrel_scale.py cv →
+scene_cv_absrel_scale.py freeze → evaluate_scene_cv_scale.py → make_scene_cv_demo.py.
 """
-    note_path = docs / "scene_cv_scale_results_zh.md"
+    note_path = docs / "scene_cv_scale_results.md"
     note_path.write_text(note, encoding="utf-8")
     if file_hash(parameter_path) != test["final_scale_sha256"]:
         raise ValueError("Final scale changed during rendering")

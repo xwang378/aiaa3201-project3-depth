@@ -32,39 +32,39 @@ def report(path):
     m = test["metrics"]
     new, old = m["refined"], m["old_ensemble"]
     labels = {
-        "raw": "原始 UniDepthV2",
-        "scalar": "全局尺度",
-        "camera": "逐图相机尺度",
-        "old_ensemble": "旧集成",
-        "refined": "相机尺度＋非线性特征头",
+        "raw": "Raw UniDepthV2",
+        "scalar": "Global scale",
+        "camera": "Per-image camera scale",
+        "old_ensemble": "Previous ensemble",
+        "refined": "Camera scale and nonlinear feature head",
     }
     lines = [
-        "# 5.3 NYU 相机尺度与内部特征校正",
+        "# NYU camera scale and spatial feature correction",
         "",
-        f"冻结模型在 654 张官方测试图上的 AbsRel 为 **{new['absrel']:.6f}**，比本轮同次前向的原始 UniDepthV2 降低 **{test['absrel_reduction_vs_raw_percent']:.2f}%**，比旧集成降低 **{test['absrel_reduction_vs_old_percent']:.2f}%**。同机完整推理的中位耗时从旧集成的 {efficiency['old_ensemble']['median_ms']:.2f} ms 降到 {efficiency['nonlinear']['median_ms']:.2f} ms。",
+        f"On the 654 official test images the frozen model achieved AbsRel **{new['absrel']:.6f}**, a **{test['absrel_reduction_vs_raw_percent']:.2f}%** reduction from the matched raw UniDepthV2 run and **{test['absrel_reduction_vs_old_percent']:.2f}%** from the previous ensemble. Median compute time fell from {efficiency['old_ensemble']['median_ms']:.2f} ms to {efficiency['nonlinear']['median_ms']:.2f} ms per image on the same GPU.",
         "",
-        "## 方法与协议",
+        "## Method and evaluation protocol",
         "",
-        "冻结 UniDepthV2 ViT-S。用同一次 RGB 前向产生的预测焦距拟合逐图尺度，再把 256 通道解码特征、64 通道深度分支特征、对数深度和对数置信度拼成 35×46×322 网格。5,507 参数的头预测有界对数残差，经双线性插值后乘到相机校正深度。原始深度前向检查中，首张开发图的特征 hook 开关差异为 0 m。",
+        "A frozen UniDepthV2 ViT-S pass supplies focal lengths for per-image calibration. We concatenate 256 decoder channels, 64 depth-branch channels, log depth and log confidence into a 35×46×322 grid. A 5,507-parameter head predicts a bounded log residual, which is upsampled bilinearly and applied to camera-calibrated depth. Enabling feature hooks changed raw depth by 0 m on the first development image.",
         "",
-        f"沿用 795 张开发图的 249 场景五折划分，每折 636 图拟合、159 图留出。折内估计相机参数和归一化量。相机拟合每图取 4,096 个有效像素，空间头取前 2,048 个。正式评分用完整有效像素，裁剪 [45:471, 41:601]，GT 严格在 0.001–10 m 内，预测评分前截断，每图等权。",
+        f"The 795 development images belong to 249 scenes. Each of five folds fits on 636 images and holds out 159. Camera parameters and normalization use only the fitting fold. Sampling uses 4,096 valid pixels per image for the camera and the first 2,048 for the head. Final scores use every valid pixel in crop [45:471,41:601], ground truth strictly between 0.001 and 10 m, clipped predictions and equal image weights.",
         "",
-        "## 开发集消融",
+        "## Development ablations",
         "",
-        "| 方法 | AbsRel ↓ | RMSE m ↓ | δ₁ ↑ |",
+        "| Method | AbsRel ↓ | RMSE (m) ↓ | δ1 ↑ |",
         "|---|---:|---:|---:|",
     ]
     dev_labels = [
-        ("原始 UniDepthV2", "raw"),
-        ("全局尺度", "scalar"),
-        ("旧集成（既有同折记录）", None),
-        ("逐图相机尺度", "camera"),
-        ("全局尺度＋线性头，强度 0.5", "scalar_linear_0.5"),
-        ("全局尺度＋线性头，强度 1.0", "scalar_linear_1.0"),
-        ("相机尺度＋线性头，强度 0.5", "linear_0.5"),
-        ("相机尺度＋线性头，强度 1.0", "linear_1.0"),
-        ("相机尺度＋非线性头，强度 0.5", "nonlinear_0.5"),
-        ("相机尺度＋非线性头，强度 1.0", "nonlinear_1.0"),
+        ("Raw UniDepthV2", "raw"),
+        ("Global scale", "scalar"),
+        ("Previous ensemble (same folds)", None),
+        ("Per-image camera scale", "camera"),
+        ("Global scale and linear head, strength 0.5", "scalar_linear_0.5"),
+        ("Global scale and linear head, strength 1.0", "scalar_linear_1.0"),
+        ("Camera scale and linear head, strength 0.5", "linear_0.5"),
+        ("Camera scale and linear head, strength 1.0", "linear_1.0"),
+        ("Camera scale and nonlinear head, strength 0.5", "nonlinear_0.5"),
+        ("Camera scale and nonlinear head, strength 1.0", "nonlinear_1.0"),
     ]
     lines += [
         depth_row(label, dev[key] if key else decision["same_fold_prior_ensemble_cv"])
@@ -74,19 +74,19 @@ def report(path):
     chosen = cv["selected"]
     lines += [
         "",
-        f"按预先固定的 AbsRel 优先规则选中 `{chosen}`。补做的全局尺度＋线性头用于拆分收益。相机尺度相对全局尺度改善了 {contrast['camera minus scalar']['folds_improved']}/5 折，选中头相对相机尺度改善了 {contrast[chosen + ' minus camera']['folds_improved']}/5 折。两种头之间的差异远小于增加内部特征带来的差异。场景配对区间和逐图结果见 `ablation.json` 及逐图文件。",
+        f"The prespecified AbsRel criterion selected `{chosen}`. A global-scale linear-head control isolates feature reuse. Camera scaling improved on global scaling in {contrast['camera minus scalar']['folds_improved']}/5 folds. The selected head improved on camera scaling alone in {contrast[chosen + ' minus camera']['folds_improved']}/5. Adding internal features had a larger effect than choosing between heads. See ablation.json and the per-image records for paired scene intervals and scores.",
         "",
-        "## 完整流程效率",
+        "## Full-pipeline efficiency",
         "",
-        "| 方法 | 中位 ms/张 ↓ | P95 ms/张 ↓ | 峰值 MiB ↓ |",
+        "| Method | Median ms/image ↓ | P95 ms/image ↓ | Peak MiB ↓ |",
         "|---|---:|---:|---:|",
     ]
     for key, label in [
-        ("raw", "原始模型"),
-        ("camera", "相机尺度"),
-        ("linear", "相机＋线性头"),
-        ("nonlinear", "相机＋非线性头"),
-        ("old_ensemble", "旧集成"),
+        ("raw", "Raw model"),
+        ("camera", "Camera scale"),
+        ("linear", "Camera and linear head"),
+        ("nonlinear", "Camera and nonlinear head"),
+        ("old_ensemble", "Previous ensemble"),
     ]:
         v = efficiency[key]
         lines.append(
@@ -94,23 +94,23 @@ def report(path):
         )
     lines += [
         "",
-        "RTX A6000，12 张固定开发图各测两次，每种配置 3 次预热。包括官方预处理和后处理、基础模型、特征提取和深度修正，排除加载、磁盘 I/O、主机与 GPU 之间的数据传输和评分。",
+        "We timed 12 fixed development images twice after three warmups per configuration on an RTX A6000. Timing includes official preprocessing and postprocessing, the base model, feature extraction and correction. It excludes loading, disk I/O, host transfers and scoring.",
         "",
-        "## 冻结测试",
+        "## Frozen test evaluation",
         "",
-        "| 方法 | AbsRel ↓ | RMSE m ↓ | δ₁ ↑ |",
+        "| Method | AbsRel ↓ | RMSE (m) ↓ | δ1 ↑ |",
         "|---|---:|---:|---:|",
     ]
     lines += [depth_row(labels[key], m[key]) for key in labels]
     lines += [
         "",
-        f"相对旧集成，RMSE 降低 {improvement(old['rmse_m'], new['rmse_m']):.2f}%，δ₁ 提高 {100*(new['delta1']-old['delta1']):.3f} 个百分点。逐图 AbsRel 有 {test['images_improved_vs_old_absrel']} 张改善、{test['images_worsened_vs_old_absrel']} 张退化。定性图使用相同色标，包含中位案例与相对旧集成的改善和退化案例。",
+        f"Relative to the previous ensemble, RMSE fell by {improvement(old['rmse_m'], new['rmse_m']):.2f}% and δ1 rose by {100*(new['delta1']-old['delta1']):.3f} percentage points. Per-image AbsRel improved on {test['images_improved_vs_old_absrel']} images and worsened on {test['images_worsened_vs_old_absrel']}. The median, improved and worsened examples share a color scale.",
         "",
-        f"在 795 张开发图重训并冻结结构、权重及强度 {frozen['alpha']:.1f}。先生成并校验全部 654 张预测，再读取测试深度真值评分。旧集成列使用项目内现有预测缓存，以同一评分函数重算。先前测试结果及交接文档的历史成绩在本轮前已知，本轮选型使用开发集。",
+        f"We refitted on all 795 development images and froze the architecture, weights and strength {frozen['alpha']:.1f}. All 654 test predictions were generated and checked before ground truth was read for scoring. Previous ensemble depths were rescored from the cache with the same function. Earlier benchmark results were known. Only development scores informed this selection.",
         "",
-        "## 景深应用与视频诊断",
+        "## Depth-aware rendering and video diagnostics",
         "",
-        "| 深度方案 | 654 图 Alpha MAE ↓ | 654 图渲染 MAE ↓ | NYU 959 Alpha MAE ↓ |",
+        "| Depth input | Alpha MAE, 654 images ↓ | Render MAE, 654 images ↓ | Alpha MAE, NYU 959 ↓ |",
         "|---|---:|---:|---:|",
     ]
     for key, label in labels.items():
@@ -121,13 +121,13 @@ def report(path):
     err = video["mean_pairwise_log_depth_warp_error"]
     lines += [
         "",
-        "景深渲染沿用焦点 2 m、过渡 1 m、Gaussian σ=12 像素及背景归一化卷积。Alpha 和渲染误差均以真值深度生成的合成参考为准。",
+        "Rendering uses a focus distance of 2 m, a 1 m transition, Gaussian sigma of 12 px and background-normalized convolution. Ground-truth depth supplies the synthetic reference for alpha and RGB error.",
         "",
-        f"课程视频共 {video['frames']} 帧。逐图尺度相邻帧变化的中位数为 {video['adjacent_scale_change_median_percent']:.3f}%，P95 为 {video['adjacent_scale_change_p95_percent']:.3f}%。在固定光流掩膜上，原始 UniDepthV2 的相邻帧对数深度误差为 {err['raw']:.6f}，相机尺度校正后为 {err['camera']:.6f}。这一诊断只针对相机尺度，视频无深度真值。视频部分继续使用既有 VDA 和光流方案，Middlebury 沿用已验证的双目结果。",
+        f"Across {video['frames']} video frames, adjacent scale changes had median {video['adjacent_scale_change_median_percent']:.3f}% and P95 {video['adjacent_scale_change_p95_percent']:.3f}%. The fixed-flow log-depth residual changed from {err['raw']:.6f} for raw UniDepthV2 to {err['camera']:.6f} after camera calibration. This diagnostic tests the camera branch alone. The clip has no depth ground truth. VDA and optical flow supply the video demonstration, and Middlebury uses its verified stereo protocol.",
         "",
-        "## 复现与产物",
+        "## Reproduction and outputs",
         "",
-        "在课程服务器的 `proj3_team` 根目录及 `project3_51` 环境执行以下入口。脚本复用项目内现有场景划分、数据路径和原模型。重训使用新的结果目录，以保留冻结产物。",
+        "Run these commands in project3_51 from the proj3_team root on the course server. Reuse the fixed scene split, data paths and base model. Use a separate results directory for retraining.",
         "",
         "```bash",
         "python -u part3_improvement/scripts/run_camera_features.py all",
@@ -135,7 +135,7 @@ def report(path):
         "python -u part3_improvement/scripts/check_camera_video.py",
         "```",
         "",
-        "归档包含冻结模型、协议、统计、逐图分数、定性图和运行脚本。服务器结果目录另存开发缓存 `development.h5` 和正式预测 `test_predictions.h5`，哈希见对应汇总文件。",
+        "The archive contains the frozen head, protocol, statistics, per-image scores, figures and scripts. The server also holds development.h5 and test_predictions.h5. Their hashes are in the summaries.",
         "",
     ]
     return "\n".join(lines)

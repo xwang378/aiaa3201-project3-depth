@@ -1,14 +1,19 @@
 {
   "files": [
     {
-      "path": "README.md",
-      "bytes": 3514,
-      "sha256": "f7d5989ea584ea1b05c1c3062ac71a55734b76984e6d33f7a6aeb11c66f07397"
+      "path": "Project_3_Report.pdf",
+      "bytes": 2036376,
+      "sha256": "e7962a06ed078e135bf9a350707f421a5c61b0a4a14393a76bb07d9d2064a0d0"
     },
     {
-      "path": "RESULTS_ZH.md",
-      "bytes": 7775,
-      "sha256": "ddca66a4bdf31fa869aa302fabfb932515440c68507745c14c3455d3b662d87c"
+      "path": "README.md",
+      "bytes": 4803,
+      "sha256": "bfcaba77e8b154c88bc0e08553ece5d3d7623a2b69a3eff1651d1eb569a5368a"
+    },
+    {
+      "path": "RESULTS.md",
+      "bytes": 8182,
+      "sha256": "67bf114fd33fd25c84b26242aa51cd7c7cd3817351fc47541c50466fd11014cc"
     },
     {
       "path": "environment/baseline-requirements-lock.txt",
@@ -172,18 +177,18 @@
     },
     {
       "path": "part3_improvement/scripts/make_scene_cv_demo.py",
-      "bytes": 26591,
-      "sha256": "aab4d870b37bcb657b1dbb79a3791dc5eee4f77fae678c7377041cca610be405"
+      "bytes": 26380,
+      "sha256": "8c8d8c138028fa4cf0b84cfdee673323ad83f380e37e69f1651b077db678bca7"
     },
     {
       "path": "part3_improvement/scripts/package_complete_optimization.py",
-      "bytes": 18517,
-      "sha256": "a508cb41794c802fddcbf815289e75ac99d9f7b3497c83d0d84a3e472a3aba44"
+      "bytes": 19022,
+      "sha256": "efcf8abb741365466f122ca4045f9b40eb892c04ba3302d932061a51911debe6"
     },
     {
       "path": "part3_improvement/scripts/package_optimization.py",
-      "bytes": 13895,
-      "sha256": "587a22dede92d11fe10ad0e5f8890473d90daac7b7b15ca62948368c9b045e94"
+      "bytes": 14361,
+      "sha256": "8228e36d7c2f35c3efbb53d0fcebf8319706d6b54a500f8af1a50de16b97dafe"
     },
     {
       "path": "part3_improvement/scripts/prepare_nyu_development.py",
@@ -252,13 +257,13 @@
     },
     {
       "path": "part3_improvement/scripts/write_camera_feature_report.py",
-      "bytes": 8167,
-      "sha256": "a5042fcf57542199cc08d86494104653cf7946e1fccaf4c3a4a6a25922d9287f"
+      "bytes": 8505,
+      "sha256": "435d28a79ca1369051170797e577ac515059262c893d4a6a63f9f1ff2ca8d1e5"
     },
     {
       "path": "report_source/authors.tex",
-      "bytes": 100,
-      "sha256": "4eca0b922f7adcb275738437cceb7cc4ca3ff44ed3c3791b1c0d1a8a168df090"
+      "bytes": 71,
+      "sha256": "2f5d6fadb2a167bbb9777f823c2240d19bb4b999118e7850ac003ccf6de37a50"
     },
     {
       "path": "report_source/cvpr.sty",
@@ -297,13 +302,13 @@
     },
     {
       "path": "report_source/main.tex",
-      "bytes": 27017,
-      "sha256": "1bc5203b7cb5c5e09475c78ef6df1c4dc6d43e5df7a0bbfe9331524f094a022f"
+      "bytes": 27386,
+      "sha256": "fe74354436d2acdcd6a019d9ddb9ac8cc0dfd433ad4e82fc99caca94aa4150a8"
     },
     {
       "path": "report_source/repository.tex",
-      "bytes": 40,
-      "sha256": "5585c75c5e92a49c7a6e0793b6fb75cb74d880d65b3e257975b1b3a81a82223a"
+      "bytes": 58,
+      "sha256": "dfc09cbffe98094938cc73c3cf1348776497bd37e36f689c6d585848e6e76e79"
     }
   ]
 }

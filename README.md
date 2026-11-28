@@ -1,18 +1,37 @@
-# Project 3 Reproduction Sources
+# Monocular Metric Depth and Video Consistency
 
-独立复现包，包含课程实验脚本、新主方法及旧集成的冻结权重、场景五折、历史全局尺度和 CVPR LaTeX 源文件。演示结果见另附的 `depth_results.zip`。
+**Xi WANG and Wenfei YANG · AIAA 3201, Project 3**
 
-## 课程服务器
+We estimate indoor metric depth with a frozen UniDepthV2 ViT-S model. One RGB forward pass provides the depth, focal lengths and internal features. A camera scale and a 5,507-parameter spatial head reduce AbsRel from **0.114549 to 0.086806** on the 654 official NYU test images. The project also evaluates Middlebury stereo, compares image and video depth on a 70-frame clip, and applies predicted depth to background blur.
 
-使用 Python 3.10、CUDA、PyTorch 2.7.1+cu118 及匹配的 torchvision。环境快照在 `environment/`，其中 baseline lock 是早期环境记录，完整当前包清单是 camera-run。运行需要 numpy、scipy、h5py、OpenCV、matplotlib 和相应模型仓库依赖。WLS 变体另需 OpenCV contrib。运行路径预设为课程服务器的数据和权重位置。
+![Metric depth pipeline with camera scale and spatial correction](report_source/figures/pipeline.png)
 
-共享数据根目录 `/data/disk1/shared/aiaa3201/project3_depth/` 下需要 `MiddEval3/trainingQ`、`nyu_depth_v2_labeled.mat`、`splits.mat`、`davis_rollercoaster.mp4`。基础权重在同级 `checkpoints/`，包含 `unidepth_v2_vits14`、`depth_anything_v2_small/depth_anything_v2_vits.pth` 和 `video_depth_anything_small/video_depth_anything_vits.pth`。UniDepthV2 Small 权重文件 `model.safetensors` 的 SHA-256 是 `93705cb3295dd7476b44911b8a55f5215bf74e8d5eccd27cecdb1b338270a648`。
+[Final report](Project_3_Report.pdf) · [Results and ablations](RESULTS.md) · [Stereo example](report_source/figures/stereo.png) · [Video comparison](report_source/figures/video.jpg) · [Background blur](report_source/figures/application.jpg) · [Failure cases](report_source/figures/failure_cases.jpg)
 
-依赖官方代码，课程服务器现有 `third_party/` 可复用。另建目录时将 [UniDepth](https://github.com/lpiccinelli-eth/UniDepth) 的 `8d8cfe4c7ee15297099983607febf0d4f32eb3d6` 放到 `third_party/UniDepth`，将 [Video Depth Anything](https://github.com/DepthAnything/Video-Depth-Anything) 的 `4f5ae23172ba60fd7bc11ef671cca678842c7072` 放到 `third_party/Video-Depth-Anything`，并在 `third_party/dav2_runtime/` 放置可导入的官方 [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) `depth_anything_v2` 模块。基准脚本读取第三方 Git 提交号，请保留 UniDepth 克隆的 Git 元数据。数据准备来源为课程手册中的 Middlebury trainQ、NYU 官方划分及 VDA 示例视频链接。
+## Environment
 
-## 训练和评分
+The metric-depth experiments used Python 3.10, CUDA, PyTorch 2.7.1+cu118 and matching torchvision. The scripts use NumPy, SciPy, h5py, OpenCV and Matplotlib, together with the model dependencies below. See `environment/camera-run.json` for the measured environment and `environment/baseline-requirements-lock.txt` for the earlier baseline. The WLS stereo comparison also requires OpenCV contrib.
 
-在项目根目录运行。若要重训，先在独立副本中移走相机特征实验的冻结结果目录；既有脚本会复用同名折权重，并在 CV 后写入最终模型。归档结果用于审计，保留原文件。
+## Data and pretrained weights
+
+The course scripts read shared files under `/data/disk1/shared/aiaa3201/`. On another machine, configure the corresponding data and weight paths in the scripts.
+
+| Location under the shared directory | Required files |
+|---|---|
+| `project3_depth/` | Middlebury `MiddEval3/trainingQ` with its calibration and disparity files, NYU `nyu_depth_v2_labeled.mat` and official `splits.mat`, and the course clip `davis_rollercoaster.mp4` |
+| `checkpoints/` | `unidepth_v2_vits14/`, `depth_anything_v2_small/depth_anything_v2_vits.pth`, and `video_depth_anything_small/video_depth_anything_vits.pth` |
+
+The SHA-256 of the UniDepthV2 Small base checkpoint (`model.safetensors`) is `93705cb3295dd7476b44911b8a55f5215bf74e8d5eccd27cecdb1b338270a648`. Our frozen correction head is included at `part3_improvement/results/camera_feature_refiner_v1/final_model.pt`. The earlier ensemble weights and fixed scene folds are also under `part3_improvement/results/`.
+
+Use the course server's existing model checkouts, or place these official implementations in the project tree:
+
+- Clone UniDepth at commit `8d8cfe4c7ee15297099983607febf0d4f32eb3d6` into `third_party/UniDepth`. Keep the Git metadata for the benchmark scripts. [UniDepth](https://github.com/lpiccinelli-eth/UniDepth)
+- Clone Video Depth Anything at commit `4f5ae23172ba60fd7bc11ef671cca678842c7072` into `third_party/Video-Depth-Anything`. [Video Depth Anything](https://github.com/DepthAnything/Video-Depth-Anything)
+- Place the official importable `depth_anything_v2` package inside `third_party/dav2_runtime/`. [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2)
+
+## Training and evaluation
+
+Run from the project root in the course environment. Use a separate working copy for retraining. The development scripts reuse existing fold checkpoints and write the final head after cross-validation. Keep a copy of the archived frozen weights before a new fit.
 
 ```bash
 python part1_baseline/scripts/stereo.py
@@ -23,8 +42,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 python -u part3_improvement/scripts/eva
 python -u part3_improvement/scripts/check_camera_video.py
 ```
 
-评估入口同时复用现有旧集成全 654 图缓存 `part3_improvement/results/deployment_batched_v1/predictions.h5`。已完成实验的服务器目录包含该缓存以及本轮开发和测试缓存。重建旧集成的效率记录和缓存时，先运行 `part3_improvement/scripts/benchmark_pipeline.py`，再运行 `part3_improvement/scripts/evaluate_batched_deployment.py`。后者需要旧集成的缓存对照 `scene_cv_5fold/fused_refiner_v2/test/predictions.h5`。既有缓存位置及哈希见演示包。演示包含完整指标、70 帧视频浮点输出、双目和代表性 NYU 预测。旧集成的单图入口是 `part3_improvement/scripts/infer_optimized_depth.py --preset ensemble`。
+The comparison evaluator reads the previous ensemble's 654-image cache at `part3_improvement/results/deployment_batched_v1/predictions.h5`. The completed course-server project contains this cache and the development and test predictions. For the older deployment benchmark, run `benchmark_pipeline.py` followed by `evaluate_batched_deployment.py` from the Part 3 scripts. The latter also requires `scene_cv_5fold/fused_refiner_v2/test/predictions.h5` under the Part 3 results directory. Cache paths and hashes are listed in `prediction_cache_references.json` inside the results archive. The older ensemble also provides single-image inference via `infer_optimized_depth.py --image INPUT --out NEW_DIR --preset ensemble`.
 
-## 报告
+## Report and demonstration
 
-在 `report_source/` 中运行 `latexmk -pdf main.tex` 或 `tectonic main.tex`。提交前在 `repository.tex` 填写公开仓库链接，并在 `authors.tex` 填写作者。CVPR 样式来自 [官方 author kit](https://github.com/cvpr-org/author-kit)。
+The report uses the CVPR author kit. Compile `main.tex` inside `report_source/` with `latexmk -pdf main.tex` or `tectonic main.tex`. The Canvas results archive contains the side-by-side video, application renders, full score tables and representative floating-point predictions. [CVPR author kit](https://github.com/cvpr-org/author-kit)
