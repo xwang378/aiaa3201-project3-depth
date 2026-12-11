@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+*.aux
+*.log
+*.out
+report_source/main.pdf
+outputs_v4/
+demo_v4_out/

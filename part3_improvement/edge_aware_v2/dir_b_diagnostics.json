@@ -1,0 +1,878 @@
+{
+  "scope": "Development-only Direction B diagnostics (795 official trainNdxs, zero test access).",
+  "elapsed_sec": 652.9110743999481,
+  "device": "cuda",
+  "development_h5_sha256": "77091a0462c312453a70a9169d807d2e129c553a28a27f94a5f1dc29dfcc7b78",
+  "folds_sha256": "6af0a0e3db34193de7f7f3b48c17eb657cb2d8ca826c466396f58e6d16942db7",
+  "param_counts": {
+    "global_only": 323,
+    "local_linear": 322,
+    "local_mlp": 5184,
+    "linear": 645,
+    "mlp": 5507
+  },
+  "b1_decomposition_scene_cv": {
+    "summary": {
+      "raw": {
+        "absrel": 0.11794293710034945,
+        "rmse_m": 0.4303575074016336,
+        "delta1": 0.884223453931134
+      },
+      "scalar": {
+        "absrel": 0.10413200743840627,
+        "rmse_m": 0.4176685858233122,
+        "delta1": 0.8981532275413487
+      },
+      "camera": {
+        "absrel": 0.09868120223609746,
+        "rmse_m": 0.4057963006989678,
+        "delta1": 0.9192959855569476
+      },
+      "global_only": {
+        "absrel": 0.09247389101900003,
+        "rmse_m": 0.3916594207468475,
+        "delta1": 0.927169927320738
+      },
+      "local_linear": {
+        "absrel": 0.0967753280411642,
+        "rmse_m": 0.39794852522918245,
+        "delta1": 0.9213417138048415
+      },
+      "local_mlp": {
+        "absrel": 0.09657651370809824,
+        "rmse_m": 0.398173895077155,
+        "delta1": 0.9219653138959544
+      },
+      "linear": {
+        "absrel": 0.09069742858394483,
+        "rmse_m": 0.3845541194477391,
+        "delta1": 0.9281320839080606
+      },
+      "mlp": {
+        "absrel": 0.09036878448414774,
+        "rmse_m": 0.38449264279409606,
+        "delta1": 0.9293740904546777
+      }
+    },
+    "per_fold": {
+      "0": {
+        "scalar": {
+          "absrel": 0.10686595108948077,
+          "rmse_m": 0.4300249590223158,
+          "delta1": 0.8882952062479703
+        },
+        "camera": {
+          "absrel": 0.10306708709550041,
+          "rmse_m": 0.4223953085412684,
+          "delta1": 0.9032497131636782
+        },
+        "global_only": {
+          "absrel": 0.09798269855743835,
+          "rmse_m": 0.4093081486091109,
+          "delta1": 0.912832603587985
+        },
+        "local_linear": {
+          "absrel": 0.10083812639554314,
+          "rmse_m": 0.4146950531608689,
+          "delta1": 0.9083494942400735
+        },
+        "local_mlp": {
+          "absrel": 0.10086441278386096,
+          "rmse_m": 0.415448115116565,
+          "delta1": 0.9084717160404775
+        },
+        "linear": {
+          "absrel": 0.09573159128660176,
+          "rmse_m": 0.402159887518186,
+          "delta1": 0.9169063384499871
+        },
+        "mlp": {
+          "absrel": 0.09586002974659007,
+          "rmse_m": 0.40351366336427064,
+          "delta1": 0.9172383884016891
+        }
+      },
+      "1": {
+        "scalar": {
+          "absrel": 0.10329725806239091,
+          "rmse_m": 0.4100740618206741,
+          "delta1": 0.9099066885590271
+        },
+        "camera": {
+          "absrel": 0.10121788448458262,
+          "rmse_m": 0.4112838877502921,
+          "delta1": 0.9213292859884675
+        },
+        "global_only": {
+          "absrel": 0.09477750103966978,
+          "rmse_m": 0.4011641251703644,
+          "delta1": 0.9259773262214799
+        },
+        "local_linear": {
+          "absrel": 0.0993039262643585,
+          "rmse_m": 0.40127929589498756,
+          "delta1": 0.9232257011671707
+        },
+        "local_mlp": {
+          "absrel": 0.09915315091030524,
+          "rmse_m": 0.40161915885912824,
+          "delta1": 0.9234411184085648
+        },
+        "linear": {
+          "absrel": 0.0935691840845334,
+          "rmse_m": 0.39469936351221885,
+          "delta1": 0.9287884803580394
+        },
+        "mlp": {
+          "absrel": 0.09302090294296639,
+          "rmse_m": 0.39394203850179305,
+          "delta1": 0.9306181428191791
+        }
+      },
+      "2": {
+        "scalar": {
+          "absrel": 0.10277312976875554,
+          "rmse_m": 0.4023419124753723,
+          "delta1": 0.896419634157144
+        },
+        "camera": {
+          "absrel": 0.0941559822746737,
+          "rmse_m": 0.3777945934473159,
+          "delta1": 0.9335027196723317
+        },
+        "global_only": {
+          "absrel": 0.08963435709942333,
+          "rmse_m": 0.36588405433068555,
+          "delta1": 0.9348855449257388
+        },
+        "local_linear": {
+          "absrel": 0.09165819869966976,
+          "rmse_m": 0.36898031801116987,
+          "delta1": 0.9337963578114388
+        },
+        "local_mlp": {
+          "absrel": 0.09152315417588018,
+          "rmse_m": 0.3697618238348695,
+          "delta1": 0.9353890375797765
+        },
+        "linear": {
+          "absrel": 0.08761772562841537,
+          "rmse_m": 0.35854838401071343,
+          "delta1": 0.9321776571377952
+        },
+        "mlp": {
+          "absrel": 0.08762571995985771,
+          "rmse_m": 0.35886879615511424,
+          "delta1": 0.9338004441744807
+        }
+      },
+      "3": {
+        "scalar": {
+          "absrel": 0.10199723424979129,
+          "rmse_m": 0.4193125959946492,
+          "delta1": 0.904781651122669
+        },
+        "camera": {
+          "absrel": 0.09749645455172345,
+          "rmse_m": 0.40994515060383735,
+          "delta1": 0.9175669847175296
+        },
+        "global_only": {
+          "absrel": 0.08800826114206298,
+          "rmse_m": 0.38709874989592824,
+          "delta1": 0.9331217124550235
+        },
+        "local_linear": {
+          "absrel": 0.09647070477870796,
+          "rmse_m": 0.40473686006397425,
+          "delta1": 0.9167386921107357
+        },
+        "local_mlp": {
+          "absrel": 0.09590014662328165,
+          "rmse_m": 0.40361270730870047,
+          "delta1": 0.9180415564666827
+        },
+        "linear": {
+          "absrel": 0.08644571518388308,
+          "rmse_m": 0.3797191185752753,
+          "delta1": 0.9340946095862386
+        },
+        "mlp": {
+          "absrel": 0.08618459130368288,
+          "rmse_m": 0.380499104401221,
+          "delta1": 0.9345694186080845
+        }
+      },
+      "4": {
+        "scalar": {
+          "absrel": 0.10572646402161281,
+          "rmse_m": 0.4265893998035495,
+          "delta1": 0.8913629576199334
+        },
+        "camera": {
+          "absrel": 0.09746860277400712,
+          "rmse_m": 0.4075625631521258,
+          "delta1": 0.920831224242731
+        },
+        "global_only": {
+          "absrel": 0.09196663725640569,
+          "rmse_m": 0.3948420257281481,
+          "delta1": 0.929032449413462
+        },
+        "local_linear": {
+          "absrel": 0.0956056840675417,
+          "rmse_m": 0.40005109901491137,
+          "delta1": 0.9245983236947892
+        },
+        "local_mlp": {
+          "absrel": 0.09544170404716314,
+          "rmse_m": 0.4004276702665116,
+          "delta1": 0.9244831409842704
+        },
+        "linear": {
+          "absrel": 0.09012292673629065,
+          "rmse_m": 0.3876438436223017,
+          "delta1": 0.9286933340082424
+        },
+        "mlp": {
+          "absrel": 0.08915267846764172,
+          "rmse_m": 0.3856396115480815,
+          "delta1": 0.9306440582699552
+        }
+      }
+    },
+    "contrasts": {
+      "global_only minus camera": {
+        "delta_absrel": -0.006207311217097434,
+        "median_delta_absrel": -0.002114145790649287,
+        "images_improved": 453,
+        "total_images": 795,
+        "groups_improved": 153,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.008790096284674788,
+          -0.003643729475314921
+        ],
+        "folds_improved": 5
+      },
+      "local_linear minus camera": {
+        "delta_absrel": -0.0019058741949332578,
+        "median_delta_absrel": -0.0014110796627358549,
+        "images_improved": 480,
+        "total_images": 795,
+        "groups_improved": 164,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.0025002542363834037,
+          -0.0013471426572985096
+        ],
+        "folds_improved": 5
+      },
+      "local_mlp minus camera": {
+        "delta_absrel": -0.0021046885279992337,
+        "median_delta_absrel": -0.0013161370433614206,
+        "images_improved": 501,
+        "total_images": 795,
+        "groups_improved": 182,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.0026377826315242573,
+          -0.0015933371679587615
+        ],
+        "folds_improved": 5
+      },
+      "linear minus global_only": {
+        "delta_absrel": -0.001776462435055188,
+        "median_delta_absrel": -0.0019653477760933936,
+        "images_improved": 489,
+        "total_images": 795,
+        "groups_improved": 163,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.0024234976384309983,
+          -0.0011299197262167593
+        ],
+        "folds_improved": 5
+      },
+      "mlp minus global_only": {
+        "delta_absrel": -0.0021051065348522777,
+        "median_delta_absrel": -0.002208041168843461,
+        "images_improved": 504,
+        "total_images": 795,
+        "groups_improved": 165,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.002709673502988518,
+          -0.0015295040773204492
+        ],
+        "folds_improved": 5
+      },
+      "mlp minus local_mlp": {
+        "delta_absrel": -0.006207729223950478,
+        "median_delta_absrel": -0.002545341346842929,
+        "images_improved": 457,
+        "total_images": 795,
+        "groups_improved": 151,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.008908052621257007,
+          -0.0035529251419105464
+        ],
+        "folds_improved": 5
+      },
+      "mlp minus linear": {
+        "delta_absrel": -0.00032864409979709003,
+        "median_delta_absrel": -0.0003520278368692037,
+        "images_improved": 426,
+        "total_images": 795,
+        "groups_improved": 140,
+        "total_groups": 249,
+        "scene_bootstrap_95_ci": [
+          -0.0006783600835167084,
+          -2.852815624295565e-06
+        ],
+        "folds_improved": 3
+      }
+    }
+  },
+  "b2_focal_scale_physics": {
+    "n_images": 795,
+    "true_kinect_fx_fy_px": [
+      518.8579,
+      519.4696
+    ],
+    "predicted_fx_stats": {
+      "mean": 546.6347250884434,
+      "std": 91.04772813023945,
+      "min": 155.6305389404297,
+      "p05": 306.2146209716797,
+      "median": 572.6094970703125,
+      "p95": 605.9101623535156,
+      "max": 730.6040649414062
+    },
+    "predicted_fy_stats": {
+      "mean": 547.8980899834783,
+      "std": 90.89465816142173,
+      "min": 152.620361328125,
+      "median": 573.6282958984375,
+      "max": 790.1641845703125
+    },
+    "opt_log_scale_stats": {
+      "mean": -0.0425339403446197,
+      "std": 0.09760631832269337,
+      "median_scale_multiplier": 0.9560529232049375,
+      "p05": -0.19137697496139602,
+      "p95": 0.11617049159183838
+    },
+    "pearson_r_z_vs_opt_log_scale": -0.5303387933322276,
+    "pearson_p": 7.196743974635531e-59,
+    "spearman_rho_z_vs_opt_log_scale": -0.4085852483748527,
+    "spearman_p": 2.431931011404467e-33,
+    "ols_slope_log_scale_on_z": -0.2047427783414786,
+    "ols_intercept_at_zmean": -0.0425339403446197,
+    "r_squared": 0.28125923571308314
+  },
+  "b3_leave_room_type_out_cv": {
+    "n_room_types": 27,
+    "fold_image_counts": [
+      192,
+      151,
+      151,
+      150,
+      151
+    ],
+    "fold_type_counts": [
+      1,
+      6,
+      5,
+      8,
+      7
+    ],
+    "summary": {
+      "raw": {
+        "absrel": 0.11794293710034945,
+        "rmse_m": 0.4303575074016336,
+        "delta1": 0.884223453931134
+      },
+      "scalar": {
+        "absrel": 0.10457712958648833,
+        "rmse_m": 0.4190004817690896,
+        "delta1": 0.8979978297457702
+      },
+      "camera": {
+        "absrel": 0.09920110356567939,
+        "rmse_m": 0.4072876291596001,
+        "delta1": 0.9189288561558027
+      },
+      "global_only": {
+        "absrel": 0.09534812247514943,
+        "rmse_m": 0.3985244074645652,
+        "delta1": 0.9222626745799747
+      },
+      "linear": {
+        "absrel": 0.09299407398554128,
+        "rmse_m": 0.3908982016791272,
+        "delta1": 0.9249752550945083
+      },
+      "mlp": {
+        "absrel": 0.09311643764758393,
+        "rmse_m": 0.39165302374235395,
+        "delta1": 0.925105929075501
+      }
+    },
+    "per_fold": {
+      "0": {
+        "held_images": 192,
+        "held_room_types": [
+          "bedroom"
+        ],
+        "camera_params": {
+          "b": -0.05334934396658568,
+          "a": -0.1876094455167143,
+          "zmean": -0.05819244824825852,
+          "fit_sample_absrel": 0.10368319659696044
+        },
+        "scalar": {
+          "absrel": 0.08461268220412617,
+          "rmse_m": 0.27906365799025706,
+          "delta1": 0.9470397908283031
+        },
+        "camera": {
+          "absrel": 0.08333918634111907,
+          "rmse_m": 0.2788214692456044,
+          "delta1": 0.9528184515076571
+        },
+        "global_only": {
+          "absrel": 0.07803186588190418,
+          "rmse_m": 0.2619605952497584,
+          "delta1": 0.9581261221844959
+        },
+        "linear": {
+          "absrel": 0.07557621110967246,
+          "rmse_m": 0.25305896283776325,
+          "delta1": 0.9604723610761793
+        },
+        "mlp": {
+          "absrel": 0.07530415186837165,
+          "rmse_m": 0.25271506820245276,
+          "delta1": 0.961612273467192
+        }
+      },
+      "1": {
+        "held_images": 151,
+        "held_room_types": [
+          "basement",
+          "excercise_room",
+          "home_storage",
+          "kitchen",
+          "printer_room",
+          "study"
+        ],
+        "camera_params": {
+          "b": -0.053957222609083325,
+          "a": -0.1947824810035207,
+          "zmean": -0.021742080288960002,
+          "fit_sample_absrel": 0.10055953409416928
+        },
+        "scalar": {
+          "absrel": 0.10061460234767126,
+          "rmse_m": 0.3910482002443699,
+          "delta1": 0.8972002267467942
+        },
+        "camera": {
+          "absrel": 0.0901990121336548,
+          "rmse_m": 0.3640997099542593,
+          "delta1": 0.9373857105103024
+        },
+        "global_only": {
+          "absrel": 0.08812052660915534,
+          "rmse_m": 0.3561870123249336,
+          "delta1": 0.9339116375959954
+        },
+        "linear": {
+          "absrel": 0.08512809387379232,
+          "rmse_m": 0.34905108849419186,
+          "delta1": 0.9365864613730951
+        },
+        "mlp": {
+          "absrel": 0.08519905061980217,
+          "rmse_m": 0.3494529754005914,
+          "delta1": 0.9354283815475634
+        }
+      },
+      "2": {
+        "held_images": 151,
+        "held_room_types": [
+          "bookstore",
+          "conference_room",
+          "foyer",
+          "living_room",
+          "student_lounge"
+        ],
+        "camera_params": {
+          "b": -0.04886051616664971,
+          "a": -0.1832688705529481,
+          "zmean": -0.027498103705428694,
+          "fit_sample_absrel": 0.09663934270311532
+        },
+        "scalar": {
+          "absrel": 0.11480343852266302,
+          "rmse_m": 0.5077490164812797,
+          "delta1": 0.864979224130656
+        },
+        "camera": {
+          "absrel": 0.10686393618053523,
+          "rmse_m": 0.48554980436162903,
+          "delta1": 0.899608245499487
+        },
+        "global_only": {
+          "absrel": 0.09996566925329872,
+          "rmse_m": 0.46494443916738454,
+          "delta1": 0.9083617322033749
+        },
+        "linear": {
+          "absrel": 0.09681144648960097,
+          "rmse_m": 0.45613782124457913,
+          "delta1": 0.9130151771556492
+        },
+        "mlp": {
+          "absrel": 0.09747091498338427,
+          "rmse_m": 0.45606534458908776,
+          "delta1": 0.9141548518483972
+        }
+      },
+      "3": {
+        "held_images": 150,
+        "held_room_types": [
+          "bathroom",
+          "classroom",
+          "dinette",
+          "furniture_store",
+          "indoor_balcony",
+          "office_kitchen",
+          "playroom",
+          "study_room"
+        ],
+        "camera_params": {
+          "b": -0.0447725921721692,
+          "a": -0.18024443912281998,
+          "zmean": -0.03980045699230837,
+          "fit_sample_absrel": 0.09497968628976479
+        },
+        "scalar": {
+          "absrel": 0.11764570470211703,
+          "rmse_m": 0.5135763755025501,
+          "delta1": 0.8771532249049854
+        },
+        "camera": {
+          "absrel": 0.11461222868382107,
+          "rmse_m": 0.5096703665693916,
+          "delta1": 0.8865298177956629
+        },
+        "global_only": {
+          "absrel": 0.11026839181206628,
+          "rmse_m": 0.5088948365549993,
+          "delta1": 0.8931618600491837
+        },
+        "linear": {
+          "absrel": 0.1082344546297318,
+          "rmse_m": 0.506883766159952,
+          "delta1": 0.8959120277218867
+        },
+        "mlp": {
+          "absrel": 0.1085544630453724,
+          "rmse_m": 0.5103312207083904,
+          "delta1": 0.8949590599150458
+        }
+      },
+      "4": {
+        "held_images": 151,
+        "held_room_types": [
+          "cafe",
+          "computer_lab",
+          "dining_room",
+          "home_office",
+          "laundry_room",
+          "office",
+          "reception_room"
+        ],
+        "camera_params": {
+          "b": -0.051332699587990055,
+          "a": -0.19032450142832824,
+          "zmean": -0.0373464881494803,
+          "fit_sample_absrel": 0.09694572030630583
+        },
+        "scalar": {
+          "absrel": 0.1107165772273376,
+          "rmse_m": 0.4421875802737827,
+          "delta1": 0.89016260920934
+        },
+        "camera": {
+          "absrel": 0.1054000931073139,
+          "rmse_m": 0.43385636714978915,
+          "delta1": 0.9088856816395059
+        },
+        "global_only": {
+          "absrel": 0.1051547335852826,
+          "rmse_m": 0.4384463244224222,
+          "delta1": 0.9078215429441995
+        },
+        "linear": {
+          "absrel": 0.10405044699414602,
+          "rmse_m": 0.4275540342748895,
+          "delta1": 0.909059489386651
+        },
+        "mlp": {
+          "absrel": 0.1039922947563897,
+          "rmse_m": 0.4282113334807969,
+          "delta1": 0.9092631117832823
+        }
+      }
+    },
+    "per_room_type": {
+      "bedroom": {
+        "images": 192,
+        "raw": 0.09224718601666237,
+        "scene_cv_camera": 0.08178757172014513,
+        "scene_cv_mlp": 0.07427242673902994,
+        "unseen_type_camera": 0.08333918634111907,
+        "unseen_type_global": 0.07803186588190418,
+        "unseen_type_mlp": 0.07530415186837165
+      },
+      "kitchen": {
+        "images": 119,
+        "raw": 0.11332686692133166,
+        "scene_cv_camera": 0.09271794795446468,
+        "scene_cv_mlp": 0.08825785019190366,
+        "unseen_type_camera": 0.09247777032915432,
+        "unseen_type_global": 0.09236589877023178,
+        "unseen_type_mlp": 0.08889078136324255
+      },
+      "living_room": {
+        "images": 114,
+        "raw": 0.12203120312974239,
+        "scene_cv_camera": 0.09128274755432145,
+        "scene_cv_mlp": 0.07888374959898527,
+        "unseen_type_camera": 0.09132952906227683,
+        "unseen_type_global": 0.08658056351696115,
+        "unseen_type_mlp": 0.08366460916826121
+      },
+      "bathroom": {
+        "images": 63,
+        "raw": 0.13265648279454315,
+        "scene_cv_camera": 0.10752652706412448,
+        "scene_cv_mlp": 0.10021480050684094,
+        "unseen_type_camera": 0.10835676328426598,
+        "unseen_type_global": 0.103218686979911,
+        "unseen_type_mlp": 0.10116840667448992
+      },
+      "dining_room": {
+        "images": 62,
+        "raw": 0.10433594088224112,
+        "scene_cv_camera": 0.10327335060465005,
+        "scene_cv_mlp": 0.09989146497951645,
+        "unseen_type_camera": 0.10311967069928085,
+        "unseen_type_global": 0.10300539446437253,
+        "unseen_type_mlp": 0.10306089210190546
+      },
+      "office": {
+        "images": 40,
+        "raw": 0.1064954435480833,
+        "scene_cv_camera": 0.07662346116395875,
+        "scene_cv_mlp": 0.07605733811137598,
+        "unseen_type_camera": 0.07642592809044954,
+        "unseen_type_global": 0.08070184815981774,
+        "unseen_type_mlp": 0.07861033061241321
+      },
+      "furniture_store": {
+        "images": 27,
+        "raw": 0.19273913271957424,
+        "scene_cv_camera": 0.15968111426588408,
+        "scene_cv_mlp": 0.14120530844192566,
+        "unseen_type_camera": 0.1616079185668075,
+        "unseen_type_global": 0.14603187396030148,
+        "unseen_type_mlp": 0.14616055325087882
+      },
+      "classroom": {
+        "images": 26,
+        "raw": 0.14033111370360574,
+        "scene_cv_camera": 0.0998749719350974,
+        "scene_cv_mlp": 0.08766548280292331,
+        "unseen_type_camera": 0.10299950251752918,
+        "unseen_type_global": 0.11873621718646511,
+        "unseen_type_mlp": 0.11727008631809642
+      },
+      "home_office": {
+        "images": 26,
+        "raw": 0.11420207980307809,
+        "scene_cv_camera": 0.08290680713512345,
+        "scene_cv_mlp": 0.06619721177423564,
+        "unseen_type_camera": 0.08237192230002016,
+        "unseen_type_global": 0.07231921866487658,
+        "unseen_type_mlp": 0.06842254197128868
+      },
+      "bookstore": {
+        "images": 25,
+        "raw": 0.214347772195032,
+        "scene_cv_camera": 0.1955421880583149,
+        "scene_cv_mlp": 0.1664244007075714,
+        "unseen_type_camera": 0.19651376352853347,
+        "unseen_type_global": 0.1694750771293385,
+        "unseen_type_mlp": 0.16816136820760824
+      },
+      "playroom": {
+        "images": 17,
+        "raw": 0.06743334950688995,
+        "scene_cv_camera": 0.06627325106492186,
+        "scene_cv_mlp": 0.0698867336511831,
+        "unseen_type_camera": 0.06478831820063922,
+        "unseen_type_global": 0.0656372587224299,
+        "unseen_type_mlp": 0.06354674081275402
+      },
+      "study": {
+        "images": 14,
+        "raw": 0.07705119082065437,
+        "scene_cv_camera": 0.06838749068054892,
+        "scene_cv_mlp": 0.06544292382347042,
+        "unseen_type_camera": 0.06896924123155511,
+        "unseen_type_global": 0.06308919072334633,
+        "unseen_type_mlp": 0.06139118021315385
+      },
+      "reception_room": {
+        "images": 12,
+        "raw": 0.2775015629583902,
+        "scene_cv_camera": 0.2531663895892628,
+        "scene_cv_mlp": 0.2456333097693408,
+        "unseen_type_camera": 0.252931606456494,
+        "unseen_type_global": 0.248351605721667,
+        "unseen_type_mlp": 0.251721059850332
+      },
+      "basement": {
+        "images": 7,
+        "raw": 0.12568974142113973,
+        "scene_cv_camera": 0.12391734629185545,
+        "scene_cv_mlp": 0.08433818117952806,
+        "unseen_type_camera": 0.12078340089582972,
+        "unseen_type_global": 0.09157501566433397,
+        "unseen_type_mlp": 0.09023943169781183
+      },
+      "office_kitchen": {
+        "images": 6,
+        "raw": 0.062182385821585105,
+        "scene_cv_camera": 0.06540135381674957,
+        "scene_cv_mlp": 0.06734936721926144,
+        "unseen_type_camera": 0.06256989389469662,
+        "unseen_type_global": 0.055456281522867135,
+        "unseen_type_mlp": 0.05381058635219158
+      },
+      "cafe": {
+        "images": 5,
+        "raw": 0.18431703608787592,
+        "scene_cv_camera": 0.17648397694297546,
+        "scene_cv_mlp": 0.1671351071888057,
+        "unseen_type_camera": 0.17642577387850408,
+        "unseen_type_global": 0.1749801885254835,
+        "unseen_type_mlp": 0.1653506660235084
+      },
+      "conference_room": {
+        "images": 5,
+        "raw": 0.08522078121247555,
+        "scene_cv_camera": 0.06690218412156561,
+        "scene_cv_mlp": 0.08098537582109525,
+        "unseen_type_camera": 0.06670500779127567,
+        "unseen_type_global": 0.0823294946896249,
+        "unseen_type_mlp": 0.080956343430849
+      },
+      "home_storage": {
+        "images": 5,
+        "raw": 0.08733055152379846,
+        "scene_cv_camera": 0.058290409043343885,
+        "scene_cv_mlp": 0.06431955986970941,
+        "unseen_type_camera": 0.05833210884646654,
+        "unseen_type_global": 0.0590057425573229,
+        "unseen_type_mlp": 0.06138317985765168
+      },
+      "student_lounge": {
+        "images": 5,
+        "raw": 0.06402604521404424,
+        "scene_cv_camera": 0.08108647341691586,
+        "scene_cv_mlp": 0.09378229172094917,
+        "unseen_type_camera": 0.07984983672151048,
+        "unseen_type_global": 0.09076410258029068,
+        "unseen_type_mlp": 0.08883511764130228
+      },
+      "study_room": {
+        "images": 5,
+        "raw": 0.2693253239873492,
+        "scene_cv_camera": 0.20919151091496485,
+        "scene_cv_mlp": 0.14782427987067587,
+        "unseen_type_camera": 0.21276421621961905,
+        "unseen_type_global": 0.15678777410138195,
+        "unseen_type_mlp": 0.15487924282023763
+      },
+      "dinette": {
+        "images": 4,
+        "raw": 0.1168806996611229,
+        "scene_cv_camera": 0.08236495352294886,
+        "scene_cv_mlp": 0.07488546055496688,
+        "unseen_type_camera": 0.08359045530004323,
+        "unseen_type_global": 0.0845541063940266,
+        "unseen_type_mlp": 0.07838333360496626
+      },
+      "computer_lab": {
+        "images": 3,
+        "raw": 0.04282265584893311,
+        "scene_cv_camera": 0.05261433685944161,
+        "scene_cv_mlp": 0.05725202640563628,
+        "unseen_type_camera": 0.05311631855609452,
+        "unseen_type_global": 0.07160451688638851,
+        "unseen_type_mlp": 0.07328561777781238
+      },
+      "excercise_room": {
+        "images": 3,
+        "raw": 0.17005223201455635,
+        "scene_cv_camera": 0.13764015230060278,
+        "scene_cv_mlp": 0.12371289451447427,
+        "unseen_type_camera": 0.1392314649358957,
+        "unseen_type_global": 0.1353540354273534,
+        "unseen_type_mlp": 0.13436300472362375
+      },
+      "laundry_room": {
+        "images": 3,
+        "raw": 0.09047742969994187,
+        "scene_cv_camera": 0.08220640041759683,
+        "scene_cv_mlp": 0.08867435573656401,
+        "unseen_type_camera": 0.08221008996391602,
+        "unseen_type_global": 0.10457431365349618,
+        "unseen_type_mlp": 0.10746632683056927
+      },
+      "printer_room": {
+        "images": 3,
+        "raw": 0.04486195870791254,
+        "scene_cv_camera": 0.031477814159422655,
+        "scene_cv_mlp": 0.031096223994572823,
+        "unseen_type_camera": 0.0315960134866368,
+        "unseen_type_global": 0.029764321826337797,
+        "unseen_type_mlp": 0.028632067678767192
+      },
+      "foyer": {
+        "images": 2,
+        "raw": 0.0873874903640864,
+        "scene_cv_camera": 0.03887074179491587,
+        "scene_cv_mlp": 0.061583564691745196,
+        "unseen_type_camera": 0.03963486969199685,
+        "unseen_type_global": 0.06114345086574613,
+        "unseen_type_mlp": 0.06367560337914083
+      },
+      "indoor_balcony": {
+        "images": 2,
+        "raw": 0.22156918759703575,
+        "scene_cv_camera": 0.22682900368452757,
+        "scene_cv_mlp": 0.21163938691154188,
+        "unseen_type_camera": 0.22447683691376386,
+        "unseen_type_global": 0.2183764323988952,
+        "unseen_type_mlp": 0.21155749690887107
+      }
+    }
+  }
+}

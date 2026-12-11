@@ -1,0 +1,39 @@
+{
+  "scope": "Fold-0 Boundary-Preserving Geometric LoRA + Synthetic-Edge Self-Distillation smoke benchmark (159 unseen scenes, Ref V3 Fold-0: AR=0.09508, RM=0.3985, d1=91.93%).",
+  "L0_dec_conv_r4_gtgrad": {
+    "params": 245157,
+    "raw_merged": {"absrel": 0.091437, "rmse_m": 0.3790, "delta1": 0.92179, "boundary_f1": 0.2603, "flying_pixel_ratio": 0.3027, "flat_tex_grad": 0.00383},
+    "plus_stage2": {"absrel": 0.091427, "rmse_m": 0.3788, "delta1": 0.92199, "boundary_f1": 0.3696, "flying_pixel_ratio": 0.2802, "flat_tex_grad": 0.00394},
+    "sec": 807.2
+  },
+  "S0_geo_r8_nodist": {
+    "params": 269320,
+    "raw_merged": {"absrel": 0.092708, "rmse_m": 0.3917, "delta1": 0.92169, "boundary_f1": 0.3278, "flying_pixel_ratio": 0.2643, "flat_tex_grad": 0.00384},
+    "plus_stage2": {"absrel": 0.092716, "rmse_m": 0.3914, "delta1": 0.92182, "boundary_f1": 0.4000, "flying_pixel_ratio": 0.2478, "flat_tex_grad": 0.00398},
+    "sec": 716.0
+  },
+  "S1_geo_r8_dist15": {
+    "params": 269320,
+    "raw_merged": {"absrel": 0.092782, "rmse_m": 0.3904, "delta1": 0.92182, "boundary_f1": 0.3543, "flying_pixel_ratio": 0.2619, "flat_tex_grad": 0.00387},
+    "plus_stage2": {"absrel": 0.092819, "rmse_m": 0.3905, "delta1": 0.92187, "boundary_f1": 0.4206, "flying_pixel_ratio": 0.2435, "flat_tex_grad": 0.00402},
+    "sec": 742.7
+  },
+  "S2_geo_r8_dist35": {
+    "params": 269320,
+    "raw_merged": {"absrel": 0.093082, "rmse_m": 0.3882, "delta1": 0.92017, "boundary_f1": 0.3681, "flying_pixel_ratio": 0.2574, "flat_tex_grad": 0.00388},
+    "plus_stage2": {"absrel": 0.093127, "rmse_m": 0.3885, "delta1": 0.92017, "boundary_f1": 0.4303, "flying_pixel_ratio": 0.2394, "flat_tex_grad": 0.00403},
+    "sec": 707.4
+  },
+  "S3_conv_r8_dist35": {
+    "params": 490281,
+    "raw_merged": {"absrel": 0.091779, "rmse_m": 0.3790, "delta1": 0.92239, "boundary_f1": 0.3357, "flying_pixel_ratio": 0.2763, "flat_tex_grad": 0.00385},
+    "plus_stage2": {"absrel": 0.091812, "rmse_m": 0.3791, "delta1": 0.92245, "boundary_f1": 0.4164, "flying_pixel_ratio": 0.2550, "flat_tex_grad": 0.00398},
+    "sec": 801.8
+  },
+  "S4_enc4_geo_r8_d3": {
+    "params": 465928,
+    "raw_merged": {"absrel": 0.089047, "rmse_m": 0.3633, "delta1": 0.93378, "boundary_f1": 0.3790, "flying_pixel_ratio": 0.2631, "flat_tex_grad": 0.00385},
+    "plus_stage2": {"absrel": 0.089098, "rmse_m": 0.3636, "delta1": 0.93373, "boundary_f1": 0.4405, "flying_pixel_ratio": 0.2424, "flat_tex_grad": 0.00400},
+    "sec": 920.0
+  }
+}

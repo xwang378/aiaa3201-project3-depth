@@ -1,0 +1,18 @@
+{
+  "images": 654,
+  "model": "S4_enc4_geo_r8_d3",
+  "trainable_params": 465928,
+  "merged_layers": 60,
+  "final_predictions_sha256": "770e224da3ba07d00db30051b08c03b9d60a13b04b48bf7ded39af7c22035905",
+  "merged_only_sha256": "557ae026251b1d25e438b2a13840f8048c2d24dedf5725a504773a01211eff48",
+  "lora_ckpt_sha256": "7c8a1d7814d5ba6b60f26301e6137acba1ca76d8d2869dac2e9c5424ca982ac8",
+  "mean_gate_active_fraction": 0.034756990058122585,
+  "predicted_fx_after_lora": {
+    "mean": 518.4211891477626,
+    "std": 5.815547697108617,
+    "median": 518.1232604980469,
+    "p05": 509.65948486328125,
+    "p95": 528.584228515625
+  },
+  "test_gt_read_before_lock": false
+}
