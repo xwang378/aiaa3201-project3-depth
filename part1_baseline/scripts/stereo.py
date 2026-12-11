@@ -1,7 +1,7 @@
 from pathlib import Path
-import cv2, numpy as np, json, re, csv, time
+import os, cv2, numpy as np, json, re, csv, time
 ROOT=Path(__file__).resolve().parents[1]
-DATA=Path('/data/disk1/shared/aiaa3201/project3_depth/MiddEval3/trainingQ')
+DATA=Path(os.environ.get('PROJECT3_DATA_DIR','/data/disk1/shared/aiaa3201/project3_depth'))/'MiddEval3/trainingQ'
 OUT=ROOT/'results/stereo'; OUT.mkdir(parents=True,exist_ok=True)
 def pfm(p):
  with open(p,'rb') as f:

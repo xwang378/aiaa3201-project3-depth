@@ -64,10 +64,11 @@ python part3_improvement/lora_v4/infer_v4.py \
     --lora part3_improvement/lora_v4/final_lora_v4.pt
 
 # Regenerate report figures, extra analysis figures & dynamic MP4 application demos
+# (JSON-backed figures run out of the box; pixel-overlay figures and MP4 demos read visual_bundle_v4.npz produced by run_final_locked_test_v4.py)
 python part3_improvement/lora_v4/build_v4_figures.py
 python part3_improvement/lora_v4/build_extra_v4_figures.py
 python part3_improvement/lora_v4/visualize_v4_demos.py \
-    --bundle part3_improvement/lora_v4/visual_bundle_v4.npz \
+    --bundle part3_improvement/results/lora_v4/final_test/visual_bundle_v4.npz \
     --out part3_improvement/results/lora_v4/demos
 ```
 

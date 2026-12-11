@@ -254,94 +254,122 @@ def main():
 
     # ---- PHASE B: Official 654-Image Scoring & Bit-Exact Hash Verification ----
     print("\n=== Phase B: Official 654-Image Scoring & Bit-Exact Verification ===", flush=True)
-    methods = ["raw", "v1_bilinear", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
+    v1_h5_path = V1 / "test_predictions.h5"
+    has_v1 = v1_h5_path.exists()
+    raw_model = None
+    if has_v1:
+        methods = ["raw", "v1_bilinear", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
+    else:
+        print(f"[INFO] Optional historical cache {v1_h5_path} not found; evaluating zero-shot Raw online and skipping v1_bilinear.", flush=True)
+        raw_model = UniDepthV2.from_pretrained(str(WEIGHTS), local_files_only=True).to(device).eval()
+        methods = ["raw", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
+
+    def infer_raw_online(rgb_u8: np.ndarray) -> np.ndarray:
+        x_u8 = torch.from_numpy(rgb_u8).permute(2, 0, 1).to(device)
+        with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+            res = raw_model.infer(x_u8)
+        return res["depth"].float().squeeze().cpu().numpy().astype(np.float32)
+
     rows = {m: [] for m in methods}
     verify_hasher = hashlib.sha256()
 
-    with h5py.File(DATA / "nyu_depth_v2_labeled.mat", "r") as mat_h5, h5py.File(V1 / "test_predictions.h5", "r") as v1_h5:
-        ds_sc = mat_h5["scenes"]
-        sc_vals = ds_sc[()].reshape(-1)
-        scene_by_idx = {int(i): dcv.decode_chars(mat_h5[sc_vals[int(i)]][()]) for i in test_ids}
+    v1_h5 = h5py.File(v1_h5_path, "r") if has_v1 else None
+    try:
+        with h5py.File(DATA / "nyu_depth_v2_labeled.mat", "r") as mat_h5:
+            ds_sc = mat_h5["scenes"]
+            sc_vals = ds_sc[()].reshape(-1)
+            scene_by_idx = {int(i): dcv.decode_chars(mat_h5[sc_vals[int(i)]][()]) for i in test_ids}
 
-        for pos, idx in enumerate(test_ids):
-            idx = int(idx)
-            rgb = mat_h5["images"][idx].transpose(2, 1, 0).copy()
-            gt = mat_h5["depths"][idx].T.copy()
-            ctx = er_metrics.GTContext(gt, rgb)
+            for pos, idx in enumerate(test_ids):
+                idx = int(idx)
+                rgb = mat_h5["images"][idx].transpose(2, 1, 0).copy()
+                gt = mat_h5["depths"][idx].T.copy()
+                ctx = er_metrics.GTContext(gt, rgb)
 
-            d_m, d_fin, _, rgb_f32, _ = infer_v4_online(rgb)
-            with torch.inference_mode():
-                d_gf = torch.exp(fast.fast_guided_filter(rgb_f32, d_m.clamp_min(1e-6).log(), r=8, eps=1e-3, subsample=1))
-                d_ung, _ = dcv.apply_stage2_direct(d_m, rgb_f32, s2_params, use_gate=False)
+                d_m, d_fin, _, rgb_f32, _ = infer_v4_online(rgb)
+                with torch.inference_mode():
+                    d_gf = torch.exp(fast.fast_guided_filter(rgb_f32, d_m.clamp_min(1e-6).log(), r=8, eps=1e-3, subsample=1))
+                    d_ung, _ = dcv.apply_stage2_direct(d_m, rgb_f32, s2_params, use_gate=False)
 
-            df_np = d_fin.squeeze().cpu().numpy().astype(np.float32)
-            verify_hasher.update(df_np.tobytes())
+                df_np = d_fin.squeeze().cpu().numpy().astype(np.float32)
+                verify_hasher.update(df_np.tobytes())
 
-            preds = {
-                "raw": v1_h5["raw"][pos].astype(np.float32),
-                "v1_bilinear": v1_h5["refined"][pos].astype(np.float32),
-                "v4_merged_only": d_m.squeeze().cpu().numpy().astype(np.float32),
-                "v4_naive_gf": d_gf.squeeze().cpu().numpy().astype(np.float32),
-                "v4_ungated": d_ung.squeeze().cpu().numpy().astype(np.float32),
-                "v4_final_full": df_np,
-            }
-            for m_name, p_arr in preds.items():
-                rec = ctx.evaluate(p_arr)
-                rec["position"] = int(pos); rec["index"] = int(idx)
-                rows[m_name].append(rec)
+                preds = {
+                    "raw": v1_h5["raw"][pos].astype(np.float32) if has_v1 else infer_raw_online(rgb),
+                    "v4_merged_only": d_m.squeeze().cpu().numpy().astype(np.float32),
+                    "v4_naive_gf": d_gf.squeeze().cpu().numpy().astype(np.float32),
+                    "v4_ungated": d_ung.squeeze().cpu().numpy().astype(np.float32),
+                    "v4_final_full": df_np,
+                }
+                if has_v1:
+                    preds["v1_bilinear"] = v1_h5["refined"][pos].astype(np.float32)
+                for m_name in methods:
+                    rec = ctx.evaluate(preds[m_name])
+                    rec["position"] = int(pos); rec["index"] = int(idx)
+                    rows[m_name].append(rec)
 
-            if (pos + 1) % 150 == 0 or pos == 653:
-                print(f"  Scored {pos+1}/654 ({time.time()-t0:.1f}s)", flush=True)
+                if (pos + 1) % 150 == 0 or pos == 653:
+                    print(f"  Scored {pos+1}/654 ({time.time()-t0:.1f}s)", flush=True)
 
-    assert verify_hasher.hexdigest() == lock_rec["final_predictions_sha256"], "Phase B hash mismatch!"
-    print("Verified Phase B matches Phase A lock SHA-256 bit-for-bit!", flush=True)
+        assert verify_hasher.hexdigest() == lock_rec["final_predictions_sha256"], "Phase B hash mismatch!"
+        print("Verified Phase B matches Phase A lock SHA-256 bit-for-bit!", flush=True)
 
-    summary = {m: avg_dict(r) for m, r in rows.items()}
-    print("\n=== FINAL OFFICIAL 654-IMAGE TEST SUMMARY (V4 MERGED LORA + FAST STAGE 2) ===", flush=True)
-    print(f"{'Method':18s} | {'AbsRel':>8s} | {'RMSE':>7s} | {'d1%':>6s} | {'BF1':>7s} | {'BandAR':>8s} | {'FlyPix':>7s} | {'FlatTex':>8s} | {'AlphaM':>7s}", flush=True)
-    for m in methods:
-        v = summary[m]
-        print(f"{m:18s} | {v['absrel']:8.6f} | {v['rmse_m']:7.4f} | {v['delta1']*100:6.3f} | "
-              f"{v['boundary_f1']:7.4f} | {v['band_absrel']:8.5f} | {v['flying_pixel_ratio']:7.4f} | "
-              f"{v['flat_tex_grad']:8.5f} | {v['alpha_mae']:7.5f}", flush=True)
+        summary = {m: avg_dict(r) for m, r in rows.items()}
+        print("\n=== FINAL OFFICIAL 654-IMAGE TEST SUMMARY (V4 MERGED LORA + FAST STAGE 2) ===", flush=True)
+        print(f"{'Method':18s} | {'AbsRel':>8s} | {'RMSE':>7s} | {'d1%':>6s} | {'BF1':>7s} | {'BandAR':>8s} | {'FlyPix':>7s} | {'FlatTex':>8s} | {'AlphaM':>7s}", flush=True)
+        for m in methods:
+            v = summary[m]
+            print(f"{m:18s} | {v['absrel']:8.6f} | {v['rmse_m']:7.4f} | {v['delta1']*100:6.3f} | "
+                  f"{v['boundary_f1']:7.4f} | {v['band_absrel']:8.5f} | {v['flying_pixel_ratio']:7.4f} | "
+                  f"{v['flat_tex_grad']:8.5f} | {v['alpha_mae']:7.5f}", flush=True)
 
-    contrasts = {}
-    for field in ("absrel", "rmse_m", "delta1", "boundary_f1", "band_absrel", "flying_pixel_ratio", "flat_tex_grad", "alpha_mae"):
-        contrasts[f"v4_minus_v1::{field}"] = paired_scene_bootstrap(rows["v4_final_full"], rows["v1_bilinear"], scene_by_idx, field)
-        contrasts[f"v4_minus_merged::{field}"] = paired_scene_bootstrap(rows["v4_final_full"], rows["v4_merged_only"], scene_by_idx, field)
-        contrasts[f"v4_minus_naive_gf::{field}"] = paired_scene_bootstrap(rows["v4_final_full"], rows["v4_naive_gf"], scene_by_idx, field)
+        contrasts = {}
+        ref_key = "v1_bilinear" if has_v1 else "raw"
+        ref_label = "v1" if has_v1 else "raw"
+        for field in ("absrel", "rmse_m", "delta1", "boundary_f1", "band_absrel", "flying_pixel_ratio", "flat_tex_grad", "alpha_mae"):
+            contrasts[f"v4_minus_{ref_label}::{field}"] = paired_scene_bootstrap(rows["v4_final_full"], rows[ref_key], scene_by_idx, field)
+            contrasts[f"v4_minus_merged::{field}"] = paired_scene_bootstrap(rows["v4_final_full"], rows["v4_merged_only"], scene_by_idx, field)
+            contrasts[f"v4_minus_naive_gf::{field}"] = paired_scene_bootstrap(rows["v4_final_full"], rows["v4_naive_gf"], scene_by_idx, field)
 
-    # Export compact visual bundle (~65 MB for 13 key images including all archive/edge/3D/tex/app/failure scenes!)
-    r_v1_by = {r["index"]: r for r in rows["v1_bilinear"]}
-    r_fl_by = {r["index"]: r for r in rows["v4_final_full"]}
-    r_gf_by = {r["index"]: r for r in rows["v4_naive_gf"]}
-    bf1_rank = sorted([int(i) for i in test_ids],
-                      key=lambda i: (r_fl_by[i]["boundary_f1"] - r_v1_by[i]["boundary_f1"])
-                                    + (r_v1_by[i]["flying_pixel_ratio"] - r_fl_by[i]["flying_pixel_ratio"]), reverse=True)
-    tex_rank = sorted([int(i) for i in test_ids],
-                      key=lambda i: r_gf_by[i]["flat_tex_grad"] - r_fl_by[i]["flat_tex_grad"], reverse=True)
-    extra_bf1 = [i for i in bf1_rank if i not in ARCHIVE_REP_INDICES][:2]
-    extra_tex = [i for i in tex_rank if i not in ARCHIVE_REP_INDICES and i not in extra_bf1][:1]
-    vis_ids = ARCHIVE_REP_INDICES + extra_bf1 + extra_tex
+        # Export compact visual bundle (~65 MB for 13 key images including all archive/edge/3D/tex/app/failure scenes!)
+        r_ref_by = {r["index"]: r for r in rows[ref_key]}
+        r_fl_by = {r["index"]: r for r in rows["v4_final_full"]}
+        r_gf_by = {r["index"]: r for r in rows["v4_naive_gf"]}
+        bf1_rank = sorted([int(i) for i in test_ids],
+                          key=lambda i: (r_fl_by[i]["boundary_f1"] - r_ref_by[i]["boundary_f1"])
+                                        + (r_ref_by[i]["flying_pixel_ratio"] - r_fl_by[i]["flying_pixel_ratio"]), reverse=True)
+        tex_rank = sorted([int(i) for i in test_ids],
+                          key=lambda i: r_gf_by[i]["flat_tex_grad"] - r_fl_by[i]["flat_tex_grad"], reverse=True)
+        extra_bf1 = [i for i in bf1_rank if i not in ARCHIVE_REP_INDICES][:2]
+        extra_tex = [i for i in tex_rank if i not in ARCHIVE_REP_INDICES and i not in extra_bf1][:1]
+        vis_ids = ARCHIVE_REP_INDICES + extra_bf1 + extra_tex
 
-    pos_map = {int(i): p for p, i in enumerate(test_ids)}
-    arrays = {k: [] for k in ("rgb", "gt", "raw", "v1_bilinear", "v4_merged_only", "v4_naive_gf", "v4_final_full", "gate")}
-    with h5py.File(DATA / "nyu_depth_v2_labeled.mat", "r") as mat_h5, h5py.File(V1 / "test_predictions.h5", "r") as v1_h5:
-        for idx in vis_ids:
-            pos = pos_map[idx]
-            rgb = mat_h5["images"][idx].transpose(2, 1, 0).copy()
-            gt = mat_h5["depths"][idx].T.copy().astype(np.float32)
-            d_m, d_fin, gate_t, rgb_f32, _ = infer_v4_online(rgb)
-            with torch.inference_mode():
-                d_gf = torch.exp(fast.fast_guided_filter(rgb_f32, d_m.clamp_min(1e-6).log(), r=8, eps=1e-3, subsample=1))
-            arrays["rgb"].append(rgb)
-            arrays["gt"].append(gt)
-            arrays["raw"].append(v1_h5["raw"][pos].astype(np.float32))
-            arrays["v1_bilinear"].append(v1_h5["refined"][pos].astype(np.float32))
-            arrays["v4_merged_only"].append(d_m.squeeze().cpu().numpy().astype(np.float32))
-            arrays["v4_naive_gf"].append(d_gf.squeeze().cpu().numpy().astype(np.float32))
-            arrays["v4_final_full"].append(d_fin.squeeze().cpu().numpy().astype(np.float32))
-            arrays["gate"].append(gate_t.squeeze().cpu().numpy().astype(np.float32))
+        pos_map = {int(i): p for p, i in enumerate(test_ids)}
+        arr_keys = ("rgb", "gt", "raw", "v1_bilinear", "v4_merged_only", "v4_naive_gf", "v4_final_full", "gate") if has_v1 else ("rgb", "gt", "raw", "v4_merged_only", "v4_naive_gf", "v4_final_full", "gate")
+        arrays = {k: [] for k in arr_keys}
+        with h5py.File(DATA / "nyu_depth_v2_labeled.mat", "r") as mat_h5:
+            for idx in vis_ids:
+                pos = pos_map[idx]
+                rgb = mat_h5["images"][idx].transpose(2, 1, 0).copy()
+                gt = mat_h5["depths"][idx].T.copy().astype(np.float32)
+                d_m, d_fin, gate_t, rgb_f32, _ = infer_v4_online(rgb)
+                with torch.inference_mode():
+                    d_gf = torch.exp(fast.fast_guided_filter(rgb_f32, d_m.clamp_min(1e-6).log(), r=8, eps=1e-3, subsample=1))
+                arrays["rgb"].append(rgb)
+                arrays["gt"].append(gt)
+                arrays["raw"].append(v1_h5["raw"][pos].astype(np.float32) if has_v1 else infer_raw_online(rgb))
+                if has_v1:
+                    arrays["v1_bilinear"].append(v1_h5["refined"][pos].astype(np.float32))
+                arrays["v4_merged_only"].append(d_m.squeeze().cpu().numpy().astype(np.float32))
+                arrays["v4_naive_gf"].append(d_gf.squeeze().cpu().numpy().astype(np.float32))
+                arrays["v4_final_full"].append(d_fin.squeeze().cpu().numpy().astype(np.float32))
+                arrays["gate"].append(gate_t.squeeze().cpu().numpy().astype(np.float32))
+    finally:
+        if v1_h5 is not None:
+            v1_h5.close()
+        if raw_model is not None:
+            del raw_model
+            torch.cuda.empty_cache()
 
     bundle = {"nyu_index_0based": np.array(vis_ids, dtype=np.int64)}
     for k, v in arrays.items():

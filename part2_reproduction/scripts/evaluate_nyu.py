@@ -1,12 +1,12 @@
 """Course NYU protocol; RGB-only raw metric inference, no scale alignment."""
 from pathlib import Path
-import sys,json,time,csv,platform,subprocess
+import os,sys,json,time,csv,platform,subprocess
 import numpy as np,cv2,h5py,torch
 from scipy.io import loadmat
 ROOT=Path(__file__).resolve().parents[2];PART=ROOT/'part2_reproduction';OUT=PART/'results/nyu';OUT.mkdir(parents=True,exist_ok=True)
 sys.path.insert(0,str(ROOT/'third_party/UniDepth'))
 from unidepth.models import UniDepthV2
-DATA=Path('/data/disk1/shared/aiaa3201/project3_depth');WEIGHTS=Path('/data/disk1/shared/aiaa3201/checkpoints/unidepth_v2_vits14')
+DATA=Path(os.environ.get('PROJECT3_DATA_DIR','/data/disk1/shared/aiaa3201/project3_depth'));WEIGHTS=Path(os.environ.get('PROJECT3_WEIGHTS_DIR','/data/disk1/shared/aiaa3201/checkpoints/unidepth_v2_vits14'))
 indices=loadmat(DATA/'splits.mat')['testNdxs'].reshape(-1).astype(int)-1
 train=loadmat(DATA/'splits.mat')['trainNdxs'].reshape(-1).astype(int)-1
 assert len(indices)==654 and len(train)==795 and not set(indices)&set(train)

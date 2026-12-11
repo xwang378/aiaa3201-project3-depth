@@ -7,8 +7,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 9546,
-      "sha256": "dc0f6d246640a5539cead3d885b5b01449ee9eeaa2b5d42047f9782e44122265"
+      "bytes": 9711,
+      "sha256": "57de0c0fd72b06f30dc1e2eed862d30d9e5ff88716a9370b5802f5edde10e444"
     },
     {
       "path": "RESULTS.md",
@@ -97,18 +97,18 @@
     },
     {
       "path": "part1_baseline/scripts/stereo.py",
-      "bytes": 2918,
-      "sha256": "531a693320076b16047b4dbfcdf42f71fb30ef2802b03491b302981820d5e3e3"
+      "bytes": 2960,
+      "sha256": "e4d3c8bd529568e6b38e0eff647f27abf9b4bc28729a126ae8eff0d0b05af8c3"
     },
     {
       "path": "part1_baseline/scripts/video.py",
-      "bytes": 3659,
-      "sha256": "60f6265c5672b4a86a40273a980af9ee1ffb21b0c86601dbf8ab7244964ead7b"
+      "bytes": 3875,
+      "sha256": "9e959242aacb37015ec2b6da36a0a6076c0090903c89bb060d4299d4dd0a1ed2"
     },
     {
       "path": "part2_reproduction/scripts/evaluate_nyu.py",
-      "bytes": 4035,
-      "sha256": "843ddc678d136d83b6005f5308d624bb671541b7d0e305ff0da3941d9788d8ff"
+      "bytes": 4113,
+      "sha256": "c8b537c2a48a610c43c350bb9a775beec54e515170d208e5831e67271ac1dd43"
     },
     {
       "path": "part2_reproduction/scripts/visualize_nyu.py",
@@ -137,13 +137,13 @@
     },
     {
       "path": "part3_improvement/lora_v4/build_extra_v4_figures.py",
-      "bytes": 35220,
-      "sha256": "64556d471022d895ad5b4824566897a9e401193e8a48602a6a59f6bf7e612d74"
+      "bytes": 35715,
+      "sha256": "e99ffe12a842b2fd8e0109e6787d380495ca8f05cb80555546b0d52b392f12ad"
     },
     {
       "path": "part3_improvement/lora_v4/build_v4_figures.py",
-      "bytes": 32430,
-      "sha256": "9b167d813af2ee5e95bb3144cec97ea3251554c1b32765fc596cbc2424254a44"
+      "bytes": 32777,
+      "sha256": "cd07c03010e2460b1ead99cc1b06cfb09627404bb2d92a7191610088bc9ea4f5"
     },
     {
       "path": "part3_improvement/lora_v4/final_lora_v4.pt",
@@ -177,8 +177,8 @@
     },
     {
       "path": "part3_improvement/lora_v4/run_final_locked_test_v4.py",
-      "bytes": 18481,
-      "sha256": "71e8f41d0bc7000811e3dd67e57e1eabd2f8995cf6df31db0e4155cc985f7185"
+      "bytes": 20055,
+      "sha256": "69f7f17d82d1bf195ccf0073d970f254faf7cfccbd1056c72232314fbee1cbe2"
     },
     {
       "path": "part3_improvement/lora_v4/run_lora_v4_dual_cv.py",
@@ -212,8 +212,8 @@
     },
     {
       "path": "part3_improvement/lora_v4/visualize_v4_demos.py",
-      "bytes": 14963,
-      "sha256": "122af7c8bb16afddbcc17232b952a10fb17d28841559176dda5d0ef8edbdea37"
+      "bytes": 15384,
+      "sha256": "a9d66b26de8cbac057e98ba51bf800ec59d468627f81b51b452a1a8cc5857358"
     },
     {
       "path": "part3_improvement/results/camera_feature_refiner_v1/cv_summary.json",
@@ -515,5 +515,7 @@
       "bytes": 9238,
       "sha256": "05ffd0303fe403709cd251abdd34a35b6154519b52997c3365a3206c8825f3d5"
     }
-  ]
+  ],
+  "file_count": 103,
+  "total_bytes": 21582354
 }

@@ -626,11 +626,20 @@ def main():
         v3_dir / "stage1_round2_summary.json",
         out_dir / "extra4_focal_self_calibration_v4.png",
     )
-    bundle_p = v4_dir / "visual_bundle_v4.npz"
-    if bundle_p.exists():
+    import os
+    bundle_candidates = [
+        v4_dir / "visual_bundle_v4.npz",
+        base / "results/lora_v4/final_test/visual_bundle_v4.npz",
+    ]
+    if os.environ.get("PROJECT3_OUT_DIR"):
+        bundle_candidates.insert(0, Path(os.environ["PROJECT3_OUT_DIR"]) / "visual_bundle_v4.npz")
+    bundle_p = next((p for p in bundle_candidates if p.exists()), bundle_candidates[0])
+    if bundle_p.exists() and "v1_bilinear" in np.load(bundle_p).files:
         build_extra5_qualitative_gallery(bundle_p, v4_dir / "final_test_v4_per_image.json", out_dir / "extra5_qualitative_gallery_v4.jpg")
         build_extra6_stage2_ablation_visual(bundle_p, v4_dir / "final_test_v4_summary.json", v4_dir / "final_test_v4_per_image.json", out_dir / "extra6_stage2_ablation_visual_v4.jpg")
-    print(f"ALL 6 EXTRA V4 FIGURES SAVED TO {out_dir}!")
+    else:
+        print(f"[INFO] Full v1+v4 {bundle_p.name} not present; built JSON-backed extra figures 1-4 cleanly.")
+    print(f"EXTRA V4 FIGURES SAVED TO {out_dir}!")
 
 
 if __name__ == "__main__":

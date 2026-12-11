@@ -1,12 +1,13 @@
 from pathlib import Path
-import sys,time,json,gc
+import os,sys,time,json,gc
 import cv2,numpy as np,torch
-R=Path(__file__).resolve().parents[2]; O=R/'part1_baseline/results/video';O.mkdir(exist_ok=True)
+R=Path(__file__).resolve().parents[2]; O=R/'part1_baseline/results/video';O.mkdir(parents=True,exist_ok=True)
 sys.path[:0]=[str(R/'third_party/dav2_runtime'),str(R/'third_party/Video-Depth-Anything')]
 from depth_anything_v2.dpt import DepthAnythingV2
 from video_depth_anything.video_depth import VideoDepthAnything
-C=Path('/data/disk1/shared/aiaa3201/checkpoints')
-cap=cv2.VideoCapture('/data/disk1/shared/aiaa3201/project3_depth/davis_rollercoaster.mp4');fps=cap.get(cv2.CAP_PROP_FPS);frames=[]
+DATA=Path(os.environ.get('PROJECT3_DATA_DIR','/data/disk1/shared/aiaa3201/project3_depth'))
+C=Path(os.environ.get('PROJECT3_CHECKPOINTS_DIR',str(Path(os.environ['PROJECT3_WEIGHTS_DIR']).parent) if 'PROJECT3_WEIGHTS_DIR' in os.environ else '/data/disk1/shared/aiaa3201/checkpoints'))
+cap=cv2.VideoCapture(str(DATA/'davis_rollercoaster.mp4'));fps=cap.get(cv2.CAP_PROP_FPS);frames=[]
 for i in range(100):
  ok,f=cap.read()
  if not ok:break
