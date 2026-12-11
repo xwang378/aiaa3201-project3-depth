@@ -10,9 +10,33 @@ On the locked official 654-image NYU Depth V2 test split (zero test-time alignme
 
 [Full Verified Results & Ablations](RESULTS.md) · [Dual-CV & Focal Calibration](figures/dual_cv_progression_v4.png) · [Edge & Anti-Texture-Copy](figures/edge_and_texture_v4.jpg) · [3D Point Cloud](figures/pointcloud_3d_v4.jpg) · [Hard-Case Audit](figures/failure_cases_v4.jpg) · [Background Blur](figures/application_v4.jpg) · [Middlebury Stereo](figures/stereo.png) · [Video Consistency](figures/video.jpg) · [Supplemental Figures](figures/extra)
 
+## Repository Structure
+
+```text
+.
+├── README.md                          # Project overview, setup, and reproduction guide
+├── RESULTS.md                         # Complete verified NYU, Middlebury, and video tables
+├── environment/                       # Exact GPU runtime versions and pip lockfile
+├── figures/                           # 8 core figures + figures/extra/ (6 supplemental figures)
+├── part1_baseline/scripts/            # Middlebury SGBM stereo & 70-frame rollercoaster video baselines
+├── part2_reproduction/scripts/        # Official zero-shot UniDepthV2 ViT-S NYU reproduction
+└── part3_improvement/
+    ├── lora_v4/                       # Ours V4 code, final_lora_v4.pt (3.83 MB), infer_v4.py, & JSON summaries
+    ├── edge_aware_v2/                 # Stage 2 boundary metrics & gate reference module
+    ├── stage1_upgrade_v3/             # Fast vectorized Stage 2 module & historical v3 ablation artifacts
+    ├── scripts/                       # Supplementary stereo (HH4) & video optical-flow fusion scripts
+    └── results/                       # Fixed 5-fold splits (folds.json) & historical v1/v2 references
+```
+
 ## Dependencies & Environment
 
-All GPU experiments were verified on an NVIDIA RTX A6000 with **Python 3.10**, **CUDA**, **PyTorch 2.7.1+cu118**, **torchvision 0.22.1+cu118**, **NumPy 1.26.4**, **SciPy 1.13.1**, **h5py 3.11.0**, **OpenCV 4.10.0**, **einops**, and **Matplotlib**. See `environment/camera-run.json` for exact versions and `environment/baseline-requirements-lock.txt` for the baseline lockfile. (The optional WLS stereo comparison requires `opencv-contrib-python`.)
+All GPU experiments were verified on an NVIDIA RTX A6000 with **Python 3.10**, **CUDA**, **PyTorch 2.7.1+cu118**, **torchvision 0.22.1+cu118**, **NumPy 1.26.4**, **SciPy 1.13.1**, **h5py 3.11.0**, **OpenCV 4.10.0**, **einops**, and **Matplotlib**. See `environment/camera-run.json` for exact versions and install the baseline packages with:
+
+```bash
+pip install -r environment/baseline-requirements-lock.txt
+```
+
+(The optional WLS stereo comparison requires `opencv-contrib-python`.)
 
 Place these official upstream repositories under `third_party/` (or reuse the course server checkouts):
 - [UniDepth](https://github.com/lpiccinelli-eth/UniDepth) at commit `8d8cfe4c7ee15297099983607febf0d4f32eb3d6` → `third_party/UniDepth`
@@ -45,6 +69,10 @@ export PROJECT3_OUT_DIR=./outputs_v4
 python part1_baseline/scripts/stereo.py
 python part1_baseline/scripts/video.py
 python part2_reproduction/scripts/evaluate_nyu.py
+
+# Supplementary stereo (HH4 fixed-coverage) & video (half-res Farnebäck flow fusion) evaluations
+python part3_improvement/scripts/stereo_multidirectional.py
+python part3_improvement/scripts/video_flow_halfres.py
 
 # Part 3 (Ours V4): Unit tests + Fold-0 boundary-preservation ablation (dev-only)
 python -u part3_improvement/lora_v4/test_lora_v4.py
@@ -91,6 +119,7 @@ python part3_improvement/lora_v4/visualize_v4_demos.py \
 | **RMSE (m) ↓** | `0.3989` | `0.3492` | `0.3465` | **`0.3260`** |
 | **δ1 (%) ↑** | `89.225` | `93.575` | `93.600` | **`94.453`** |
 | **Depth Pro BF1 ↑** | `0.3674` | `0.3683` | `0.4226` | **`0.4318`** |
+| **BandAR ↓** | `0.16810` | `0.13845` | `0.13838` | **`0.13095`** |
 | **3D FlyPix ↓** | `0.2601` | `0.2829` | `0.2526` | **`0.2441`** |
 | **FlatTex ↓** | `0.00338` | `0.00369` | `0.00365` | **`0.00363`** (`-30.5%` vs. GF) |
 | **Bokeh αMAE ↓** | `0.08541` | `0.06793` | `0.06767` | **`0.06083`** |
