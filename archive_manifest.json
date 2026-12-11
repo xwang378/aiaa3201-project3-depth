@@ -7,8 +7,8 @@
     },
     {
       "path": "Project_3_Report.pdf",
-      "bytes": 3511177,
-      "sha256": "4f8bd417bebea58bc05aa10bd23bc939c5751376403d7235205fcf4818d54353"
+      "bytes": 3510895,
+      "sha256": "62b96741a46877b93d22fb4dd269ba79a184293623ef8575022e93bf9fe421ba"
     },
     {
       "path": "README.md",
@@ -532,8 +532,8 @@
     },
     {
       "path": "report_source/main.tex",
-      "bytes": 40544,
-      "sha256": "412afd262e4537ca1917d232dfc1b1358d04f0839bb56d25ec34cfd7998b3235"
+      "bytes": 40186,
+      "sha256": "12eb93d04cb03dada8dd86517242bf8c8a6cda428b50bb63463b76d207123364"
     },
     {
       "path": "report_source/repository.tex",
