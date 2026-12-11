@@ -257,24 +257,34 @@ def main():
     v1_h5_path = V1 / "test_predictions.h5"
     has_v1 = v1_h5_path.exists()
     raw_model = None
-    if has_v1:
-        methods = ["raw", "v1_bilinear", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
-    else:
-        print(f"[INFO] Optional historical cache {v1_h5_path} not found; evaluating zero-shot Raw online and skipping v1_bilinear.", flush=True)
-        raw_model = UniDepthV2.from_pretrained(str(WEIGHTS), local_files_only=True).to(device).eval()
-        methods = ["raw", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
-
-    def infer_raw_online(rgb_u8: np.ndarray) -> np.ndarray:
-        x_u8 = torch.from_numpy(rgb_u8).permute(2, 0, 1).to(device)
-        with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
-            res = raw_model.infer(x_u8)
-        return res["depth"].float().squeeze().cpu().numpy().astype(np.float32)
-
-    rows = {m: [] for m in methods}
-    verify_hasher = hashlib.sha256()
-
-    v1_h5 = h5py.File(v1_h5_path, "r") if has_v1 else None
+    v1_h5 = None
     try:
+        if has_v1:
+            v1_h5 = h5py.File(v1_h5_path, "r")
+            for req_key in ("index", "done", "raw", "refined"):
+                if req_key not in v1_h5:
+                    raise RuntimeError(f"Invalid v1 cache {v1_h5_path}: missing required dataset '{req_key}'.")
+            cached_ids = v1_h5["index"][:].astype(int).reshape(-1)
+            cached_done = v1_h5["done"][:].astype(bool).reshape(-1)
+            if not np.array_equal(cached_ids, test_ids):
+                raise RuntimeError(f"v1 cache index mismatch in {v1_h5_path}: does not match official 654-image test order.")
+            if not bool(cached_done.all()):
+                raise RuntimeError(f"Incomplete v1 cache {v1_h5_path}: only {int(cached_done.sum())}/{len(cached_done)} entries marked done.")
+            methods = ["raw", "v1_bilinear", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
+        else:
+            print(f"[INFO] Optional historical cache {v1_h5_path} not found; evaluating zero-shot Raw online and skipping v1_bilinear.", flush=True)
+            raw_model = UniDepthV2.from_pretrained(str(WEIGHTS), local_files_only=True).to(device).eval()
+            methods = ["raw", "v4_merged_only", "v4_naive_gf", "v4_ungated", "v4_final_full"]
+
+        def infer_raw_online(rgb_u8: np.ndarray) -> np.ndarray:
+            x_u8 = torch.from_numpy(rgb_u8).permute(2, 0, 1).to(device)
+            with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+                res = raw_model.infer(x_u8)
+            return res["depth"].float().squeeze().cpu().numpy().astype(np.float32)
+
+        rows = {m: [] for m in methods}
+        verify_hasher = hashlib.sha256()
+
         with h5py.File(DATA / "nyu_depth_v2_labeled.mat", "r") as mat_h5:
             ds_sc = mat_h5["scenes"]
             sc_vals = ds_sc[()].reshape(-1)
