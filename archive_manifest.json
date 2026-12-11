@@ -2,18 +2,13 @@
   "files": [
     {
       "path": ".gitignore",
-      "bytes": 99,
-      "sha256": "f8ee88ca315e6b54b42a0211a3110d9c15c98110f2eaf15f625dd043a0c7c0e9"
-    },
-    {
-      "path": "Project_3_Report.pdf",
-      "bytes": 3510895,
-      "sha256": "62b96741a46877b93d22fb4dd269ba79a184293623ef8575022e93bf9fe421ba"
+      "bytes": 76,
+      "sha256": "5ec07f049180a10ea69abb7f561a58469e0a0531dcac0a36fc53790b397903e2"
     },
     {
       "path": "README.md",
-      "bytes": 9770,
-      "sha256": "dc542aa7298c3337ad066479ba0eaef9b946b2134addc4edada640499a3e8e91"
+      "bytes": 9546,
+      "sha256": "dc0f6d246640a5539cead3d885b5b01449ee9eeaa2b5d42047f9782e44122265"
     },
     {
       "path": "RESULTS.md",
@@ -29,6 +24,76 @@
       "path": "environment/camera-run.json",
       "bytes": 5965,
       "sha256": "9ac8a6efaf4d280a78257b909e1fe5074029984ee56696f48d52c0ca2debdec1"
+    },
+    {
+      "path": "figures/application_v4.jpg",
+      "bytes": 306925,
+      "sha256": "97374bd179311458881346ad9442769b8244052a62cf28fff1e578571449f90e"
+    },
+    {
+      "path": "figures/dual_cv_progression_v4.png",
+      "bytes": 441418,
+      "sha256": "68b7b6aa00c04eb570e9315835212d04725cbaef8157abfc0f770fa6f1cd1089"
+    },
+    {
+      "path": "figures/edge_and_texture_v4.jpg",
+      "bytes": 336802,
+      "sha256": "d5d4763ee54629756780365e4caf11deb0c98c6b08ff69f36a44ba6d797f9b50"
+    },
+    {
+      "path": "figures/extra/extra1_kinect_blur_ablation_v4.png",
+      "bytes": 373197,
+      "sha256": "e57f34af9874d13af91c98c9e28c26a3c0f882279638c28c1f437cd9d6bdfb24"
+    },
+    {
+      "path": "figures/extra/extra2_per_image_gains_and_tail_v4.png",
+      "bytes": 600585,
+      "sha256": "3ae0e458985bd17b1f536612f3173a597c50ffbdad6a8dd9abdd7f472e076cea"
+    },
+    {
+      "path": "figures/extra/extra3_accuracy_speed_pareto_v4.png",
+      "bytes": 356410,
+      "sha256": "d1996269a5cec71138ece7a95309eaa7cac36ef798197cbc2ff47021c59a289f"
+    },
+    {
+      "path": "figures/extra/extra4_focal_self_calibration_v4.png",
+      "bytes": 383755,
+      "sha256": "84f20d0c3bfb4b5f50b9f51c90a09554d38b0a8cec4fff63723f3aad2e3778a9"
+    },
+    {
+      "path": "figures/extra/extra5_qualitative_gallery_v4.jpg",
+      "bytes": 604917,
+      "sha256": "950ccbf542005c41f4d799d896fb514db199a6a27252e17be628103558a207f2"
+    },
+    {
+      "path": "figures/extra/extra6_stage2_ablation_visual_v4.jpg",
+      "bytes": 465640,
+      "sha256": "3c4b7c92e5e73a222aa60eaa72fabb074f5581e8076551a1e09d1d4c2bb57bc6"
+    },
+    {
+      "path": "figures/failure_cases_v4.jpg",
+      "bytes": 396147,
+      "sha256": "8c57aaa48892ad5fd35eef23f6232929bc5184ef4fc0f158d70e726159dc7936"
+    },
+    {
+      "path": "figures/pipeline_v4.png",
+      "bytes": 511598,
+      "sha256": "6341606a52d044d804b2b23a3c1fe2d2899870b986ead6228d092c85f2fcc7e5"
+    },
+    {
+      "path": "figures/pointcloud_3d_v4.jpg",
+      "bytes": 390849,
+      "sha256": "1c835dffb88dc161b7844bec9143d237bb56d3b657bbb6791b0d94e78fe98aac"
+    },
+    {
+      "path": "figures/stereo.png",
+      "bytes": 282229,
+      "sha256": "c9f6cb756ed73694209ad1399c2e6d99877eef03a332a112f92c98991d5c4b32"
+    },
+    {
+      "path": "figures/video.jpg",
+      "bytes": 822938,
+      "sha256": "ab80b1f57ce7003d621d5d80efc9cdefe113d874e86736578cbcbf8f1b57b0fe"
     },
     {
       "path": "part1_baseline/scripts/stereo.py",
@@ -449,96 +514,6 @@
       "path": "part3_improvement/stage1_upgrade_v3/test_stage2_vectorized.py",
       "bytes": 9238,
       "sha256": "05ffd0303fe403709cd251abdd34a35b6154519b52997c3365a3206c8825f3d5"
-    },
-    {
-      "path": "report_source/authors.tex",
-      "bytes": 71,
-      "sha256": "2f5d6fadb2a167bbb9777f823c2240d19bb4b999118e7850ac003ccf6de37a50"
-    },
-    {
-      "path": "report_source/cvpr.sty",
-      "bytes": 17883,
-      "sha256": "ae8e51adc7270b118833b2092310ca1151a19fab0c09b1ab35a485ac4004ac0f"
-    },
-    {
-      "path": "report_source/extra_figures/extra1_kinect_blur_ablation_v4.png",
-      "bytes": 373197,
-      "sha256": "e57f34af9874d13af91c98c9e28c26a3c0f882279638c28c1f437cd9d6bdfb24"
-    },
-    {
-      "path": "report_source/extra_figures/extra2_per_image_gains_and_tail_v4.png",
-      "bytes": 600585,
-      "sha256": "3ae0e458985bd17b1f536612f3173a597c50ffbdad6a8dd9abdd7f472e076cea"
-    },
-    {
-      "path": "report_source/extra_figures/extra3_accuracy_speed_pareto_v4.png",
-      "bytes": 356410,
-      "sha256": "d1996269a5cec71138ece7a95309eaa7cac36ef798197cbc2ff47021c59a289f"
-    },
-    {
-      "path": "report_source/extra_figures/extra4_focal_self_calibration_v4.png",
-      "bytes": 383755,
-      "sha256": "84f20d0c3bfb4b5f50b9f51c90a09554d38b0a8cec4fff63723f3aad2e3778a9"
-    },
-    {
-      "path": "report_source/extra_figures/extra5_qualitative_gallery_v4.jpg",
-      "bytes": 604917,
-      "sha256": "950ccbf542005c41f4d799d896fb514db199a6a27252e17be628103558a207f2"
-    },
-    {
-      "path": "report_source/extra_figures/extra6_stage2_ablation_visual_v4.jpg",
-      "bytes": 465640,
-      "sha256": "3c4b7c92e5e73a222aa60eaa72fabb074f5581e8076551a1e09d1d4c2bb57bc6"
-    },
-    {
-      "path": "report_source/figures/application_v4.jpg",
-      "bytes": 306925,
-      "sha256": "97374bd179311458881346ad9442769b8244052a62cf28fff1e578571449f90e"
-    },
-    {
-      "path": "report_source/figures/dual_cv_progression_v4.png",
-      "bytes": 441418,
-      "sha256": "68b7b6aa00c04eb570e9315835212d04725cbaef8157abfc0f770fa6f1cd1089"
-    },
-    {
-      "path": "report_source/figures/edge_and_texture_v4.jpg",
-      "bytes": 336802,
-      "sha256": "d5d4763ee54629756780365e4caf11deb0c98c6b08ff69f36a44ba6d797f9b50"
-    },
-    {
-      "path": "report_source/figures/failure_cases_v4.jpg",
-      "bytes": 396147,
-      "sha256": "8c57aaa48892ad5fd35eef23f6232929bc5184ef4fc0f158d70e726159dc7936"
-    },
-    {
-      "path": "report_source/figures/pipeline_v4.png",
-      "bytes": 511598,
-      "sha256": "6341606a52d044d804b2b23a3c1fe2d2899870b986ead6228d092c85f2fcc7e5"
-    },
-    {
-      "path": "report_source/figures/pointcloud_3d_v4.jpg",
-      "bytes": 390849,
-      "sha256": "1c835dffb88dc161b7844bec9143d237bb56d3b657bbb6791b0d94e78fe98aac"
-    },
-    {
-      "path": "report_source/figures/stereo.png",
-      "bytes": 282229,
-      "sha256": "c9f6cb756ed73694209ad1399c2e6d99877eef03a332a112f92c98991d5c4b32"
-    },
-    {
-      "path": "report_source/figures/video.jpg",
-      "bytes": 822938,
-      "sha256": "ab80b1f57ce7003d621d5d80efc9cdefe113d874e86736578cbcbf8f1b57b0fe"
-    },
-    {
-      "path": "report_source/main.tex",
-      "bytes": 40186,
-      "sha256": "12eb93d04cb03dada8dd86517242bf8c8a6cda428b50bb63463b76d207123364"
-    },
-    {
-      "path": "report_source/repository.tex",
-      "bytes": 58,
-      "sha256": "dfc09cbffe98094938cc73c3cf1348776497bd37e36f689c6d585848e6e76e79"
     }
   ]
 }

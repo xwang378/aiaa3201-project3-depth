@@ -6,9 +6,9 @@ We present a real-time two-stage V4 system built on **UniDepthV2 ViT-S** (`480×
 
 On the locked official 654-image NYU Depth V2 test split (zero test-time alignment, SHA-256 `770e224da3ba07d0...`), **Ours v4** improves over raw UniDepthV2, v1, and v3 on **all 8 metrics**: AbsRel `0.114549` → **`0.079071`** (`-30.97%` vs. raw, `-8.46%` vs. v3), RMSE `0.3989` → **`0.3260 m`**, δ1 `89.225%` → **`94.453%`**, Depth Pro Boundary F1 `0.3674` → **`0.4318`**, 3D Flying-Pixel Ratio `0.2601` → **`0.2441`**, Flat-Texture Gradient **`0.00363`** (`-30.52%` vs. naive RGB guided filter on 652/654 images), and depth-aware bokeh αMAE `0.08541` → **`0.06083`**. The repository also includes our Middlebury Stereo v3 evaluation (`15 trainQ` pairs, HH4 `-3.33%` MAE at fixed coverage) and `davis_rollercoaster.mp4` 70-frame relative-depth video consistency comparison (DA V2-Small vs. VDA-Small + half-resolution optical-flow fusion, `-6.76%` warp error).
 
-![V4 Real-Time Two-Stage Pipeline](report_source/figures/pipeline_v4.png)
+![V4 Real-Time Two-Stage Pipeline](figures/pipeline_v4.png)
 
-[Final Report (PDF)](Project_3_Report.pdf) · [Full Verified Results & Ablations](RESULTS.md) · [Dual-CV & Focal Calibration](report_source/figures/dual_cv_progression_v4.png) · [Edge & Anti-Texture-Copy](report_source/figures/edge_and_texture_v4.jpg) · [3D Point Cloud](report_source/figures/pointcloud_3d_v4.jpg) · [Hard-Case Audit](report_source/figures/failure_cases_v4.jpg) · [Background Blur](report_source/figures/application_v4.jpg) · [Middlebury Stereo](report_source/figures/stereo.png) · [Video Consistency](report_source/figures/video.jpg)
+[Full Verified Results & Ablations](RESULTS.md) · [Dual-CV & Focal Calibration](figures/dual_cv_progression_v4.png) · [Edge & Anti-Texture-Copy](figures/edge_and_texture_v4.jpg) · [3D Point Cloud](figures/pointcloud_3d_v4.jpg) · [Hard-Case Audit](figures/failure_cases_v4.jpg) · [Background Blur](figures/application_v4.jpg) · [Middlebury Stereo](figures/stereo.png) · [Video Consistency](figures/video.jpg) · [Supplemental Figures](figures/extra)
 
 ## Dependencies & Environment
 
@@ -77,10 +77,10 @@ python part3_improvement/lora_v4/visualize_v4_demos.py \
 - `run_lora_v4_dual_cv.py`: 5-fold scene-grouped CV (249 unseen scenes) + 5-fold 27-category leave-room-type-out CV + Direct Fast Stage 2 equivalence verification + interleaved batch-1 RTX A6000 timing (`32.15 ms` merged / `33.72 ms` full).
 - `run_final_locked_test_v4.py`: Full-795 refit, `final_lora_v4.pt` export, in-place merge, Phase A online SHA-256 lock (`test_gt_read_before_lock=false`), and Phase B bit-exact verified scoring.
 - `infer_v4.py`: Standalone single-image metric depth + background-blur CLI with in-place LoRA merge.
-- `build_v4_figures.py` & `build_extra_v4_figures.py`: Regenerate the 8 core CVPR figures in `report_source/figures/` and 6 supplemental analysis/qualitative figures in `report_source/extra_figures/`.
+- `build_v4_figures.py` & `build_extra_v4_figures.py`: Regenerate the 8 core visual result figures in `figures/` and 6 supplemental analysis/qualitative figures in `figures/extra/`.
 - `visualize_v4_demos.py`: Renders side-by-side H.264 MP4 application demos (`v4_focus_sweep_nyu959.mp4` rack-focus bokeh sweep & `v4_pointcloud_3d_nyu463.mp4` 3D RGB-D point-cloud turntable).
 
-## Representative Visual Results & Report
+## Representative Visual Results
 
 | Official 654-Image NYU Metric | Raw UniDepthV2 | v1 (MLP) | v3 (`P4`+S2) | **Ours v4 (Merged LoRA + S2)** |
 |---|---:|---:|---:|---:|
@@ -93,4 +93,4 @@ python part3_improvement/lora_v4/visualize_v4_demos.py \
 | **Bokeh αMAE ↓** | `0.08541` | `0.06793` | `0.06767` | **`0.06083`** |
 | **RTX A6000 Latency / FPS** | `33.18 ms` (30.1) | `33.79 ms` (29.6) | `40.52 ms` (24.7) | **`33.72 ms` (29.7 FPS)** |
 
-The CVPR report source lives in `report_source/` (compile `main.tex` with `tectonic main.tex` or `latexmk -pdf main.tex`). Representative visual outputs are linked above; full side-by-side rollercoaster videos, Middlebury outputs, per-image `nyu_results.csv`, and application renders are packaged in the Canvas results archive `depth_results.zip`.
+Representative visual outputs are linked above (and under `figures/` and `figures/extra/`); full side-by-side rollercoaster videos, Middlebury outputs, per-image `nyu_results.csv`, and application renders are packaged in the Canvas results archive `depth_results.zip`.
